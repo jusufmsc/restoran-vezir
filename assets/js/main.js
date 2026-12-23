@@ -1,3 +1,4 @@
+import { initGallery } from './gallery.js';
 import { activeCategory, initCategories } from './categories.js';
 import { loadLanguage, preferredLanguage, rememberLanguage } from './languages/index.js';
 import { localize } from './localize.js';
@@ -97,6 +98,7 @@ document.getElementById('btn-google').addEventListener('click', () => window.gta
 document.querySelector('.phone-link').addEventListener('click', () => window.gtag?.('event', 'klik_telefon'));
 
 changeLanguage(preferredLanguage());
+initGallery();
 setInterval(() => {
     if (language) updateOpenStatus(language.labels.status);
 }, 60000);

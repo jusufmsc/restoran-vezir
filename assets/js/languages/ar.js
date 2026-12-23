@@ -164,6 +164,12 @@ export const menu = {
 };
 
 export const labels = {
+    galleryTitle: "من مطبخنا",
+    galleryAll: "عرض الكل",
+    galleryModal: "معرض الأطباق",
+    galleryClose: "إغلاق",
+    galleryOpen: "افتح المعرض",
+    galleryZoom: "تكبير الصورة",
     closeSearch: "إغلاق البحث",
     itemRemoved: "تمت إزالة {name}",
     listCleared: "تم مسح القائمة",

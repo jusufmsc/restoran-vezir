@@ -164,6 +164,12 @@ export const menu = {
 };
 
 export const labels = {
+    galleryTitle: "Iz naše kuhinje",
+    galleryAll: "Pogledaj sve",
+    galleryModal: "Galerija jela",
+    galleryClose: "Zatvori",
+    galleryOpen: "Otvori galeriju",
+    galleryZoom: "Povećaj fotografiju",
     closeSearch: "Zatvori pretragu",
     itemRemoved: "Uklonjeno: {name}",
     listCleared: "Lista je ispražnjena",

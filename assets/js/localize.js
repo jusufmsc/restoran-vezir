@@ -1,3 +1,4 @@
+import { localizeGallery } from './gallery.js';
 import { localizeList } from './estimate.js';
 
 export function localize({ code, menu, labels: t }) {
@@ -11,6 +12,7 @@ export function localize({ code, menu, labels: t }) {
         label.textContent = t.estimate;
     });
     localizeList(code, menu, t);
+    localizeGallery(menu, t);
     const search = document.getElementById('menu-search');
     search.placeholder = t.placeholder.replace(/^🔍\s*/, '');
     search.setAttribute('aria-label', search.placeholder);

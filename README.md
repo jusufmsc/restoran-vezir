@@ -24,13 +24,16 @@ I used HTML, CSS and vanilla JavaScript with native ES modules. GitHub Pages can
 ├── index.html
 ├── README.md
 ├── REQUIREMENTS.md
+├── scripts/update-gallery.mjs
 └── assets/
     ├── css/
     │   ├── theme.css       # Fonts and color variables
     │   └── style.css       # Layout and components
-    ├── images/             # 50 image files
+    ├── data/gallery.json   # Photo manifest
+    ├── images/             # Includes gallery/ for custom photos
     └── js/
         ├── main.js         # Startup, state and events
+        ├── gallery.js      # Photo strip and gallery grid
         ├── menu.js         # Categories, accordions and search
         ├── details.js      # Dish details, recommendations and zoom
         ├── localize.js     # Interface labels, language and direction
@@ -42,6 +45,10 @@ I used HTML, CSS and vanilla JavaScript with native ES modules. GitHub Pages can
             ├── tr.js
             └── ar.js
 ```
+
+## Add gallery photos
+
+Put food photos in `assets/images/gallery/` (WebP, JPG, JPEG or PNG). From the repository root, run `node scripts/update-gallery.mjs`. This keeps the curated menu photos and refreshes the custom photos in filename order. Commit the photos and `assets/data/gallery.json` together. Node is only needed to refresh the manifest.
 
 ## Run locally
 

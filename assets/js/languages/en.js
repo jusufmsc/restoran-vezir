@@ -164,6 +164,12 @@ export const menu = {
 };
 
 export const labels = {
+    galleryTitle: "From our kitchen",
+    galleryAll: "View all",
+    galleryModal: "Food gallery",
+    galleryClose: "Close",
+    galleryOpen: "Open gallery",
+    galleryZoom: "Enlarge photo",
     closeSearch: "Close search",
     itemRemoved: "Removed {name}",
     listCleared: "List cleared",

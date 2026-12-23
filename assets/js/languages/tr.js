@@ -164,6 +164,12 @@ export const menu = {
 };
 
 export const labels = {
+    galleryTitle: "Mutfağımızdan",
+    galleryAll: "Tümünü gör",
+    galleryModal: "Yemek galerisi",
+    galleryClose: "Kapat",
+    galleryOpen: "Galeriyi aç",
+    galleryZoom: "Fotoğrafı büyüt",
     closeSearch: "Aramayı kapat",
     itemRemoved: "{name} kaldırıldı",
     listCleared: "Liste temizlendi",

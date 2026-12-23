@@ -4,6 +4,35 @@ const modal = document.getElementById('recommendation-modal');
 const lightbox = document.getElementById('image-lightbox');
 const listDialog = document.getElementById('list-modal');
 const listBar = document.getElementById('list-bar');
+const gallery = document.getElementById('gallery-modal');
+let galleryTrigger;
+let zoomTrigger;
+const background = [];
+
+function toggleGallery(open, zooming) {
+    if (open && !galleryTrigger) {
+        galleryTrigger = document.activeElement;
+        for (const node of document.body.children) {
+            if (node === gallery || node === lightbox || node.id === 'undo-layer' || node.inert) continue;
+            node.inert = true;
+            background.push(node);
+        }
+        document.documentElement.classList.add('gallery-open');
+        gallery.style.display = 'flex';
+        gallery.querySelector('.close-modal').focus({ preventScroll: true });
+    }
+    gallery.inert = zooming;
+    if (!open && galleryTrigger) {
+        gallery.style.display = 'none';
+        document.documentElement.classList.remove('gallery-open');
+        for (const node of background.splice(0)) node.inert = false;
+        galleryTrigger.focus({ preventScroll: true });
+        galleryTrigger = zoomTrigger = null;
+    } else if (open && !zooming && zoomTrigger) {
+        zoomTrigger.focus({ preventScroll: true });
+        zoomTrigger = null;
+    }
+}
 
 let current = null;
 let labels;
@@ -14,19 +43,33 @@ function showOverlay(overlay) {
     if (overlay !== 'list' && listDialog.open) listDialog.close();
     positionUndo();
     modal.style.display = overlay === 'sides' ? 'flex' : 'none';
-    lightbox.style.display = overlay === 'zoom' ? 'flex' : 'none';
-    if (overlay === 'zoom') {
-        const image = document.querySelector('.detail-image-box img');
+    const galleryZoom = overlay === 'gallery-zoom';
+    toggleGallery(overlay === 'gallery' || galleryZoom, galleryZoom);
+    const zooming = overlay === 'zoom' || galleryZoom;
+    lightbox.style.display = zooming ? 'flex' : 'none';
+    if (zooming) {
         const zoom = document.getElementById('lightbox-img');
-        zoom.src = image.getAttribute('src');
-        zoom.alt = image.alt;
+        const photo = galleryZoom ? current.photo : document.querySelector('.detail-image-box img');
+        zoom.src = photo.src;
+        zoom.alt = photo.alt;
+        if (galleryZoom) lightbox.querySelector('.close-modal').focus({ preventScroll: true });
     }
 }
 
-function openOverlay(overlay) {
-    current = { depth: 0, ...current, overlay };
+function openOverlay(overlay, photo) {
+    current = { depth: 0, ...current, overlay, photo };
     history.pushState({ menuDetail: current }, '');
     showOverlay(overlay);
+}
+
+export function openGallery() {
+    openOverlay('gallery');
+}
+
+export function zoomGalleryPhoto(button) {
+    zoomTrigger = button;
+    const image = button.querySelector('img');
+    openOverlay('gallery-zoom', { src: image.getAttribute('src'), alt: image.alt });
 }
 
 export function showDetail(item, catKey, translations, back) {
@@ -40,13 +83,16 @@ export function showDetail(item, catKey, translations, back) {
 // A category, search or language change replaces the entire detail flow.
 export function resetDetails() {
     if (!current) return;
-    const depth = current.depth + (current.overlay ? 1 : 0);
+    const depth = current.depth + (current.overlay === 'gallery-zoom' ? 2 : Number(Boolean(current.overlay)));
     current = null;
     showOverlay(null);
     history.go(-depth);
 }
 
 export function bindModals(getSide) {
+    gallery.addEventListener('click', event => {
+        if (event.target === gallery || event.target.closest('.close-modal')) history.back();
+    });
     listBar.addEventListener('click', () => openOverlay('list'));
     document.getElementById('list-close').addEventListener('click', () => history.back());
     listDialog.addEventListener('cancel', event => {
