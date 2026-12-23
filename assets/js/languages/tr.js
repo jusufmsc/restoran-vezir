@@ -164,7 +164,7 @@ export const menu = {
 };
 
 export const labels = {
-    status: { open: `23:00'e kadar açık`, closed: `Kapalı · 07:00'da açılır` },
+    status: { open: `23:00'e kadar açık`, closingSoon: "Yakında kapanıyor · 23:00", closed: `Kapalı · 07:00'da açılır` },
     placeholder: "🔍 Yemek veya içecek ara...", results: "Arama sonuçları", empty: "Sonuç bulunamadı",
     heroSub: "Geleneğin kaliteyle buluştuğu yer", btnScroll: "Menüyü İncele ↓", catTitle: "Menü",
     learnMore: "Detaylar", backBtn: "← Listeye Dön", sideRecBtn: "💡 Yanında en çok tercih edilenler",

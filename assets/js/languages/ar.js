@@ -164,7 +164,7 @@ export const menu = {
 };
 
 export const labels = {
-    status: { open: `مفتوح حتى 23:00`, closed: `مغلق · يفتح الساعة 07:00` },
+    status: { open: `مفتوح حتى 23:00`, closingSoon: "نغلق قريبًا · 23:00", closed: `مغلق · يفتح الساعة 07:00` },
     placeholder: "🔍 ابحث عن طعام أو شراب...", results: "نتائج البحث عن", empty: "لا توجد نتائج لـ",
     heroSub: "حيث تلتقي التقاليد بالجودة", btnScroll: "عرض القائمة ↓", catTitle: "القائمة",
     learnMore: "التفاصيل", backBtn: "← العودة للقائمة", sideRecBtn: "💡 يُطلب كثيراً مع هذا الطبق",

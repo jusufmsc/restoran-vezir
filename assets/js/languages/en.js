@@ -164,7 +164,7 @@ export const menu = {
 };
 
 export const labels = {
-    status: { open: `Open until 23:00`, closed: `Closed · Opens at 07:00` },
+    status: { open: `Open until 23:00`, closingSoon: "Closing soon · 23:00", closed: `Closed · Opens at 07:00` },
     placeholder: "🔍 Search food or drinks...", results: "Results for", empty: "No results for",
     heroSub: "Where tradition meets quality", btnScroll: "View Menu ↓", catTitle: "Menu",
     learnMore: "Learn more / Details", backBtn: "← Back to list", sideRecBtn: "💡 Frequently ordered with this",

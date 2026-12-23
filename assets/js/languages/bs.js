@@ -164,7 +164,7 @@ export const menu = {
 };
 
 export const labels = {
-    status: { open: `Otvoreno do 23:00`, closed: `Zatvoreno · Otvara u 07:00` },
+    status: { open: `Otvoreno do 23:00`, closingSoon: "Uskoro zatvaramo · 23:00", closed: `Zatvoreno · Otvara u 07:00` },
     placeholder: "🔍 Pretraži jelo ili piće...", results: "Rezultati za", empty: "Nema rezultata za",
     heroSub: "Mjesto gdje tradicija susreće kvalitet", btnScroll: "Pogledaj Meni ↓", catTitle: "Meni",
     learnMore: "Saznaj više / Detalji", backBtn: "← Nazad na listu", sideRecBtn: "💡 Najčešće naručivano uz ovo",

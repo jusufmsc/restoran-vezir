@@ -1,15 +1,81 @@
 const modal = document.getElementById('recommendation-modal');
 const lightbox = document.getElementById('image-lightbox');
 
-export function bindModals(onSide) {
+let current = null;
+let labels;
+let returnToList;
+
+function showOverlay(overlay) {
+    modal.style.display = overlay === 'sides' ? 'flex' : 'none';
+    lightbox.style.display = overlay === 'zoom' ? 'flex' : 'none';
+    if (overlay === 'zoom') {
+        const image = document.querySelector('.detail-image-box img');
+        const zoom = document.getElementById('lightbox-img');
+        zoom.src = image.getAttribute('src');
+        zoom.alt = image.alt;
+    }
+}
+
+function openOverlay(overlay) {
+    current = { ...current, overlay };
+    history.pushState({ menuDetail: current }, '');
+    showOverlay(overlay);
+}
+
+export function showDetail(item, catKey, translations, back) {
+    labels = translations;
+    returnToList = back;
+    current = { item, catKey, depth: 1 };
+    history.pushState({ menuDetail: current }, '');
+    renderDetail(item, catKey, labels);
+}
+
+// A category, search or language change replaces the entire detail flow.
+export function resetDetails() {
+    if (!current) return;
+    const depth = current.depth + (current.overlay ? 1 : 0);
+    current = null;
+    showOverlay(null);
+    history.go(-depth);
+}
+
+export function bindModals(getSide) {
+    window.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && current && !event.repeat) {
+            event.preventDefault();
+            history.back();
+        }
+    });
+    window.addEventListener('popstate', event => {
+        const next = event.state?.menuDetail;
+        if (!current && !next) return;
+        if (!returnToList) return;
+        const previous = current;
+        current = next;
+        if (!next) {
+            showOverlay(null);
+            returnToList();
+            return;
+        }
+        if (previous?.depth !== next.depth) {
+            renderDetail(next.item, next.catKey, labels);
+        }
+        showOverlay(next.overlay);
+    });
     modal.addEventListener('click', event => {
         const side = event.target.closest('[data-side]');
-        if (side || event.target === modal || event.target.closest('.close-modal')) {
-            modal.style.display = 'none';
+        if (side) {
+            const item = getSide(side.dataset.side);
+            if (!item) return;
+            current = { item, catKey: null, depth: current.depth + 1 };
+            history.replaceState({ menuDetail: current }, '');
+            showOverlay(null);
+            renderDetail(item, null, labels);
+        } else if (event.target === modal || event.target.closest('.close-modal')) {
+            history.back();
         }
-        if (side) onSide(side.dataset.side);
     });
-    lightbox.addEventListener('click', () => { lightbox.style.display = 'none'; });
+    lightbox.addEventListener('click', () => history.back());
 }
 
 function element(tag, className, text) {
@@ -19,10 +85,10 @@ function element(tag, className, text) {
     return node;
 }
 
-export function showDetail(item, catKey, t, back) {
+function renderDetail(item, catKey, t) {
     const container = document.getElementById('items-container');
     const backButton = element('button', 'back-btn', t.backBtn);
-    backButton.addEventListener('click', back);
+    backButton.addEventListener('click', () => history.back());
 
     const view = element('div', 'detail-view');
     const info = element('div', 'detail-info');
@@ -34,9 +100,7 @@ export function showDetail(item, catKey, t, back) {
 
     if (['cevapi', 'ostala', 'piletina', 'mijesano'].includes(catKey)) {
         const sideButton = element('button', 'side-rec-btn', t.sideRecBtn);
-        sideButton.addEventListener('click', () => {
-            modal.style.display = 'flex';
-        });
+        sideButton.addEventListener('click', () => openOverlay('sides'));
         info.append(sideButton);
     }
 
@@ -47,12 +111,7 @@ export function showDetail(item, catKey, t, back) {
     image.addEventListener('error', () => { image.src = './assets/images/logo.jpg'; }, { once: true });
     image.src = item.img || './assets/images/logo.jpg';
     imageBox.append(image, element('span', 'zoom-hint', t.zoomHint));
-    imageBox.addEventListener('click', () => {
-        const zoom = document.getElementById('lightbox-img');
-        zoom.src = image.getAttribute('src');
-        zoom.alt = item.name;
-        lightbox.style.display = 'flex';
-    });
+    imageBox.addEventListener('click', () => openOverlay('zoom'));
 
     view.append(info, imageBox);
     container.replaceChildren(backButton, view);

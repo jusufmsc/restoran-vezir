@@ -53,6 +53,11 @@ body {
     box-shadow: 0 0 8px var(--open);
 }
 
+.status-badge.closing-soon .status-dot {
+    background-color: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+}
+
 .status-badge.closed .status-dot {
     background-color: var(--closed);
     box-shadow: 0 0 8px var(--closed);
@@ -228,12 +233,37 @@ body {
     border-bottom: 1px dashed var(--item-divider);
 }
 
+button.menu-item {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dashed var(--item-divider);
+    text-align: start;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+button.menu-item:hover, button.menu-item:focus-visible { background: var(--accordion-background); }
+button.menu-item:active { background: var(--side-hover); }
+
+.item-thumbnail {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
 .item-left {
+    flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
-.item-left h4 {
+.item-name {
+    display: block;
     font-size: 1rem;
     color: var(--ink);
     font-weight: 600;
@@ -248,6 +278,7 @@ body {
 }
 
 .learn-more-link {
+    display: inline-block;
     background: none;
     border: none;
     color: var(--details-link);

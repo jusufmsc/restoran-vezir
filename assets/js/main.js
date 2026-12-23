@@ -1,7 +1,7 @@
 import { loadLanguage, preferredLanguage, rememberLanguage } from './languages/index.js';
 import { localize } from './localize.js';
 import { renderMenu } from './menu.js';
-import { showDetail, bindModals } from './details.js';
+import { showDetail, bindModals, resetDetails } from './details.js';
 import { updateOpenStatus } from './status.js';
 
 const search = document.getElementById('menu-search');
@@ -9,6 +9,7 @@ const clear = document.getElementById('clear-search');
 let category = 'pica';
 let language;
 let request = 0;
+let searchTimer;
 
 const topBar = document.querySelector('.top-bar');
 const categories = document.querySelector('.categories-nav');
@@ -32,9 +33,11 @@ if ('ResizeObserver' in window) {
 }
 
 function render() {
+    clearTimeout(searchTimer);
     if (!language) return;
+    resetDetails();
     clear.style.display = search.value ? 'block' : 'none';
-    renderMenu(language, category, search.value, (item, key) => {
+    return renderMenu(language, category, search.value, (item, key) => {
         window.gtag?.('event', 'detalji_jela', { naziv_jela: item.name, kategorija: key });
         showDetail(item, key, language.labels, render);
     });
@@ -67,21 +70,33 @@ document.querySelectorAll('.cat-btn').forEach(button => {
         render();
         window.gtag?.('event', 'klik_kategorija', { kategorija: category, jezik: document.documentElement.lang });
         if (window.innerWidth <= 768) {
+            const nav = categories.getBoundingClientRect();
+            const active = button.getBoundingClientRect();
+            categories.scrollBy({
+                left: active.left + active.width / 2 - nav.left - nav.width / 2,
+                behavior: 'smooth',
+            });
             document.getElementById('active-category-name').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     });
 });
 
-search.addEventListener('input', render);
+search.addEventListener('input', () => {
+    const count = render();
+    const term = search.value.trim();
+    if (!term || count == null) return;
+    searchTimer = setTimeout(() => {
+        const params = { search_term: term, result_count: count };
+        window.gtag?.('event', 'search', params);
+        if (!count) window.gtag?.('event', 'search_no_results', params);
+    }, 600);
+});
 clear.addEventListener('click', () => {
     search.value = '';
     render();
     search.focus();
 });
-bindModals(key => {
-    const item = language?.menu.sideDetails?.[key];
-    if (item) showDetail(item, null, language.labels, render);
-});
+bindModals(key => language?.menu.sideDetails?.[key]);
 document.getElementById('btn-google').addEventListener('click', () => window.gtag?.('event', 'klik_google_ocjena'));
 document.querySelector('.phone-link').addEventListener('click', () => window.gtag?.('event', 'klik_telefon'));
 
