@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="./assets/images/logo.jpg">
+    <link rel="icon" href="./assets/images/logo.webp">
     <title>Restoran Vezir - Meni</title>
     <link rel="stylesheet" href="./assets/css/theme.css">
     <link rel="stylesheet" href="./assets/css/style.css">
@@ -135,6 +135,21 @@
             </div>
         </div>
     </footer>
+
+    <button id="list-bar" type="button" aria-haspopup="dialog" aria-controls="list-modal" hidden>
+        <span><span id="list-label"></span> <bdi id="list-count"></bdi></span>
+        <span><span class="estimate-label"></span> <bdi id="bar-total"></bdi></span>
+    </button>
+
+    <dialog id="list-modal" class="modal-card" aria-labelledby="list-title">
+        <h3 id="list-title"></h3>
+        <button id="list-close" type="button" class="close-modal" autofocus>&times;</button>
+        <div id="list-lines"></div>
+        <p class="list-summary" aria-live="polite">
+            <span class="estimate-label"></span> <bdi id="list-total"></bdi>
+        </p>
+        <button type="button" id="list-clear"></button>
+    </dialog>
 
     <script type="module" src="./assets/js/main.js"></script>
 </body>

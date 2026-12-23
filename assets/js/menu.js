@@ -1,3 +1,5 @@
+import { createAddButton } from './estimate.js';
+
 const title = document.getElementById('active-category-name');
 const list = document.getElementById('items-container');
 
@@ -13,7 +15,7 @@ function appendItem(parent, item, label, open, categoryName) {
     const left = row.firstElementChild;
     left.querySelector('.item-name').textContent = item.name;
     row.querySelector('.price').textContent = item.price;
-    if (item.img && item.img !== './assets/images/logo.jpg') {
+    if (item.img && item.img !== './assets/images/logo.webp') {
         const photo = document.createElement('img');
         photo.className = 'item-thumbnail';
         photo.alt = '';
@@ -35,7 +37,12 @@ function appendItem(parent, item, label, open, categoryName) {
         hint.textContent = label;
         left.append(hint);
     }
-    parent.append(row);
+    const line = document.createElement('div');
+    line.className = 'menu-line';
+    line.append(row);
+    const add = createAddButton(item);
+    if (add) line.append(add);
+    parent.append(line);
 }
 
 function appendAccordion(name, expanded) {

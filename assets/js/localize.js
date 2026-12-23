@@ -1,6 +1,16 @@
+import { localizeList } from './estimate.js';
+
 export function localize({ code, menu, labels: t }) {
     document.documentElement.lang = code;
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('list-label').textContent = t.listTitle;
+    document.getElementById('list-title').textContent = t.listTitle;
+    document.getElementById('list-close').setAttribute('aria-label', t.closeList);
+    document.getElementById('list-clear').textContent = t.clearList;
+    document.querySelectorAll('.estimate-label').forEach(label => {
+        label.textContent = t.estimate;
+    });
+    localizeList(code, menu, t);
     document.getElementById('menu-search').placeholder = t.placeholder;
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === code);

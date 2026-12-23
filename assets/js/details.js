@@ -1,11 +1,15 @@
 const modal = document.getElementById('recommendation-modal');
 const lightbox = document.getElementById('image-lightbox');
+const listDialog = document.getElementById('list-modal');
+const listBar = document.getElementById('list-bar');
 
 let current = null;
 let labels;
 let returnToList;
 
 function showOverlay(overlay) {
+    if (overlay === 'list' && !listDialog.open) listDialog.showModal();
+    if (overlay !== 'list' && listDialog.open) listDialog.close();
     modal.style.display = overlay === 'sides' ? 'flex' : 'none';
     lightbox.style.display = overlay === 'zoom' ? 'flex' : 'none';
     if (overlay === 'zoom') {
@@ -17,7 +21,7 @@ function showOverlay(overlay) {
 }
 
 function openOverlay(overlay) {
-    current = { ...current, overlay };
+    current = { depth: 0, ...current, overlay };
     history.pushState({ menuDetail: current }, '');
     showOverlay(overlay);
 }
@@ -40,6 +44,18 @@ export function resetDetails() {
 }
 
 export function bindModals(getSide) {
+    listBar.addEventListener('click', () => openOverlay('list'));
+    document.getElementById('list-close').addEventListener('click', () => history.back());
+    listDialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        history.back();
+    });
+    listDialog.addEventListener('click', event => {
+        if (event.target !== listDialog) return;
+        const box = listDialog.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) history.back();
+    });
     window.addEventListener('keydown', event => {
         if (event.key === 'Escape' && current && !event.repeat) {
             event.preventDefault();
@@ -49,15 +65,20 @@ export function bindModals(getSide) {
     window.addEventListener('popstate', event => {
         const next = event.state?.menuDetail;
         if (!current && !next) return;
-        if (!returnToList) return;
+        // Forward may revisit an estimate that has since been cleared.
+        if (next?.overlay === 'list' && listBar.hidden) {
+            history.back();
+            return;
+        }
+        if (next?.depth && !labels) return;
         const previous = current;
         current = next;
         if (!next) {
             showOverlay(null);
-            returnToList();
+            if (previous.depth) returnToList?.();
             return;
         }
-        if (previous?.depth !== next.depth) {
+        if (next.depth && previous?.depth !== next.depth) {
             renderDetail(next.item, next.catKey, labels);
         }
         showOverlay(next.overlay);
@@ -108,8 +129,8 @@ function renderDetail(item, catKey, t) {
     imageBox.title = t.zoomTitle;
     const image = document.createElement('img');
     image.alt = item.name;
-    image.addEventListener('error', () => { image.src = './assets/images/logo.jpg'; }, { once: true });
-    image.src = item.img || './assets/images/logo.jpg';
+    image.addEventListener('error', () => { image.src = './assets/images/logo.webp'; }, { once: true });
+    image.src = item.img || './assets/images/logo.webp';
     imageBox.append(image, element('span', 'zoom-hint', t.zoomHint));
     imageBox.addEventListener('click', () => openOverlay('zoom'));
 
