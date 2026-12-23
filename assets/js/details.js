@@ -12,48 +12,51 @@ export function bindModals(onSide) {
     lightbox.addEventListener('click', () => { lightbox.style.display = 'none'; });
 }
 
+function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+}
+
 export function showDetail(item, catKey, t, back) {
     const container = document.getElementById('items-container');
-    const showSideRecommendations = ['cevapi', 'ostala', 'piletina', 'mijesano'].includes(catKey);
+    const backButton = element('button', 'back-btn', t.backBtn);
+    backButton.addEventListener('click', back);
 
-    container.innerHTML = `
-        <button class="back-btn">${t.backBtn}</button>
-        <div class="detail-view">
-            <div class="detail-info">
-                <h3>${item.name}</h3>
-                <div class="detail-price">${item.price}</div>
-                <p class="detail-desc">${item.desc || ''}</p>
-                ${showSideRecommendations ? `
-                    <button class="side-rec-btn">${t.sideRecBtn}</button>
-                ` : ''}
-            </div>
-            <div class="detail-image-box" title="${t.zoomTitle}">
-                <img>
-                <span class="zoom-hint">${t.zoomHint}</span>
-            </div>
-        </div>
-    `;
+    const view = element('div', 'detail-view');
+    const info = element('div', 'detail-info');
+    info.append(
+        element('h3', '', item.name),
+        element('div', 'detail-price', item.price),
+        element('p', 'detail-desc', item.desc)
+    );
 
-    container.querySelector('.back-btn').addEventListener('click', back);
-    container.querySelector('.side-rec-btn')?.addEventListener('click', () => {
-        modal.style.display = 'flex';
-    });
-    const image = container.querySelector('img');
+    if (['cevapi', 'ostala', 'piletina', 'mijesano'].includes(catKey)) {
+        const sideButton = element('button', 'side-rec-btn', t.sideRecBtn);
+        sideButton.addEventListener('click', () => {
+            modal.style.display = 'flex';
+        });
+        info.append(sideButton);
+    }
+
+    const imageBox = element('div', 'detail-image-box');
+    imageBox.title = t.zoomTitle;
+    const image = document.createElement('img');
     image.alt = item.name;
     image.addEventListener('error', () => { image.src = './assets/images/logo.jpg'; }, { once: true });
     image.src = item.img || './assets/images/logo.jpg';
-    container.querySelector('.detail-image-box').addEventListener('click', () => {
+    imageBox.append(image, element('span', 'zoom-hint', t.zoomHint));
+    imageBox.addEventListener('click', () => {
         const zoom = document.getElementById('lightbox-img');
         zoom.src = image.getAttribute('src');
         zoom.alt = item.name;
         lightbox.style.display = 'flex';
     });
 
+    view.append(info, imageBox);
+    container.replaceChildren(backButton, view);
     if (window.innerWidth <= 768) {
-        const displaySection = document.querySelector('.menu-display');
-        if (displaySection) {
-            const y = displaySection.getBoundingClientRect().top + window.pageYOffset - 110;
-            window.scrollTo({ top: y, behavior: 'smooth' });
-        }
+        document.querySelector('.menu-display').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 }

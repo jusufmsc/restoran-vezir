@@ -5,6 +5,11 @@
     font-family: var(--font);
 }
 
+:root {
+    --top-bar-h: 52px;
+    --categories-h: 60px;
+}
+
 /* Osnovna pozadina i boje */
 body {
     background-color: var(--page);
@@ -21,14 +26,14 @@ body {
     position: sticky;
     top: 0;
     z-index: 100;
-    box-shadow: 0 2px 8px var(--overlay-0-0-0-0-15);
+    box-shadow: 0 2px 8px var(--top-bar-shadow);
 }
 .status-badge {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: var(--overlay-0-0-0-0-25);
-    border: 1px solid var(--overlay-212-175-55-0-35);
+    background: var(--badge-background);
+    border: 1px solid var(--badge-border);
     color: var(--white);
     padding: 5px 12px;
     border-radius: 20px;
@@ -40,7 +45,7 @@ body {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background-color: var(--color-ccc);
+    background-color: var(--status-pending);
 }
 
 .status-badge.open .status-dot {
@@ -85,11 +90,12 @@ body {
 .hero {
     background: url('../images/pozadina.jpg') center/cover no-repeat;
     height: 100vh;
+    height: 100svh;
     position: relative;
 }
 
 .hero-overlay {
-    background: var(--overlay-40-5-13-0-75);
+    background: var(--hero-overlay);
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -102,7 +108,7 @@ body {
 
 .hero-overlay h1 {
     font-size: 2.2rem;
-    color: var(--color-f4d068);
+    color: var(--gold-highlight);
     margin-bottom: 5px;
     letter-spacing: 1px;
     font-weight: 700;
@@ -116,7 +122,7 @@ body {
     text-decoration: none;
     font-weight: 700;
     border-radius: 25px;
-    box-shadow: 0 3px 10px var(--overlay-0-0-0-0-2);
+    box-shadow: 0 3px 10px var(--scroll-button-shadow);
     transition: transform 0.2s ease;
 }
 
@@ -154,23 +160,23 @@ body {
 
 .cat-btn {
     background: var(--white);
-    border: 1px solid var(--color-e8e1d7);
+    border: 1px solid var(--control-border);
     padding: 12px 15px;
-    text-align: left;
+    text-align: start;
     border-radius: 8px;
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--burgundy);
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 4px var(--overlay-0-0-0-0-02);
+    box-shadow: 0 2px 4px var(--category-shadow);
 }
 
 .cat-btn:hover, .cat-btn.active {
     background: var(--burgundy);
     color: var(--white);
     border-color: var(--burgundy);
-    box-shadow: 0 4px 10px var(--overlay-88-12-31-0-25);
+    box-shadow: 0 4px 10px var(--category-active-shadow);
 }
 
 /* Desni prikaz ponude */
@@ -179,8 +185,8 @@ body {
     background: var(--white);
     padding: 22px;
     border-radius: 12px;
-    border: 1px solid var(--color-f0e6df);
-    box-shadow: 0 4px 18px var(--overlay-0-0-0-0-04);
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 4px 18px var(--menu-shadow);
 }
 
 .active-category-title {
@@ -190,14 +196,13 @@ body {
     padding-bottom: 8px;
     margin-bottom: 20px;
     font-weight: 700;
-    scroll-margin-top: 110px;
 }
 
 /* Accordion Dugi Spisak (Podkategorije) */
 .accordion-btn {
     width: 100%;
-    background: var(--color-fdf8f5);
-    border: 1px solid var(--color-f2e6df);
+    background: var(--accordion-background);
+    border: 1px solid var(--accordion-border);
     padding: 12px 15px;
     font-weight: 700;
     color: var(--burgundy);
@@ -216,10 +221,16 @@ body {
 /* Stavke menija */
 .menu-item {
     display: flex;
+    gap: 12px;
     justify-content: space-between;
     align-items: center;
     padding: 14px 0;
-    border-bottom: 1px dashed var(--color-e8dcd5);
+    border-bottom: 1px dashed var(--item-divider);
+}
+
+.item-left {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .item-left h4 {
@@ -229,15 +240,17 @@ body {
 }
 
 .price {
+    white-space: nowrap;
+    flex-shrink: 0;
     font-weight: 700;
-    color: var(--color-8c112b);
+    color: var(--burgundy-accent);
     font-size: 1.1rem;
 }
 
 .learn-more-link {
     background: none;
     border: none;
-    color: var(--color-b38600);
+    color: var(--details-link);
     font-size: 0.82rem;
     cursor: pointer;
     text-decoration: underline;
@@ -266,13 +279,13 @@ body {
 }
 
 .detail-info { flex: 1; }
-.detail-price { font-size: 1.35rem; font-weight: 700; color: var(--color-8c112b); margin: 8px 0; }
-.detail-desc { color: var(--color-555); line-height: 1.6; font-size: 0.95rem; margin-bottom: 18px; }
+.detail-price { font-size: 1.35rem; font-weight: 700; color: var(--burgundy-accent); margin: 8px 0; }
+.detail-desc { color: var(--description-text); line-height: 1.6; font-size: 0.95rem; margin-bottom: 18px; }
 
 .side-rec-btn {
-    background: var(--color-fdf5f6);
-    border: 1px solid var(--color-8c112b);
-    color: var(--color-8c112b);
+    background: var(--recommendation-background);
+    border: 1px solid var(--burgundy-accent);
+    color: var(--burgundy-accent);
     padding: 10px 15px;
     border-radius: 8px;
     font-weight: 600;
@@ -281,7 +294,7 @@ body {
 }
 
 .side-rec-btn:hover {
-    background: var(--color-f7e6e9);
+    background: var(--recommendation-hover);
 }
 
 .detail-image-box {
@@ -295,17 +308,17 @@ body {
     height: 140px;
     object-fit: cover;
     border-radius: 8px;
-    border: 1px solid var(--color-e0d0c5);
+    border: 1px solid var(--photo-border);
 }
 
-.zoom-hint { font-size: 0.75rem; color: var(--color-777); display: block; margin-top: 4px; }
+.zoom-hint { font-size: 0.75rem; color: var(--muted-text); display: block; margin-top: 4px; }
 
 /* Modal Preporuke */
 .modal-overlay {
     display: none;
     position: fixed;
-    top:0; left:0; width:100%; height:100%;
-    background: var(--overlay-0-0-0-0-75);
+    inset: 0;
+    background: var(--modal-backdrop);
     justify-content: center;
     align-items: center;
     z-index: 1000;
@@ -323,7 +336,8 @@ body {
 
 .close-modal {
     position: absolute;
-    right: 15px; top: 10px;
+    inset-inline-end: 15px;
+    top: 10px;
     font-size: 1.5rem;
     cursor: pointer;
     color: var(--burgundy);
@@ -338,18 +352,18 @@ body {
 
 .side-options button {
     padding: 11px;
-    border: 1px solid var(--color-ebdcd5);
-    background: var(--color-fdfbfb);
+    border: 1px solid var(--side-border);
+    background: var(--side-background);
     border-radius: 6px;
     cursor: pointer;
-    text-align: left;
+    text-align: start;
     font-weight: 600;
-    color: var(--color-444);
+    color: var(--side-text);
     transition: background 0.2s;
 }
 
 .side-options button:hover {
-    background: var(--color-f7ece8);
+    background: var(--side-hover);
     color: var(--burgundy);
 }
 
@@ -362,13 +376,13 @@ body {
 /* Rejting i footer */
 .rating-section {
     background: var(--white);
-    border: 1px solid var(--color-f0e6df);
+    border: 1px solid var(--panel-border);
     text-align: center;
     padding: 30px 15px;
     margin: 30px auto;
     max-width: 1000px;
     border-radius: 12px;
-    box-shadow: 0 4px 15px var(--overlay-0-0-0-0-03);
+    box-shadow: 0 4px 15px var(--card-shadow);
 }
 
 .stars { font-size: 1.2rem; margin: 10px 0; color: var(--gold); }
@@ -376,18 +390,18 @@ body {
 .google-btn {
     display: inline-block;
     background: var(--burgundy);
-    color: var(--color-f4d068);
+    color: var(--gold-highlight);
     padding: 10px 22px;
     border-radius: 20px;
     text-decoration: none;
     font-weight: 600;
     margin-top: 8px;
-    box-shadow: 0 2px 6px var(--overlay-88-12-31-0-2);
+    box-shadow: 0 2px 6px var(--review-shadow);
 }
 
 .site-footer {
-    background: var(--color-3b0714);
-    color: var(--color-e6d3cd);
+    background: var(--footer-background);
+    color: var(--footer-text);
     padding: 35px 15px;
     display: flex;
     flex-wrap: wrap;
@@ -396,7 +410,7 @@ body {
     font-size: 0.9rem;
 }
 
-.site-footer h4 { color: var(--color-f4d068); margin-bottom: 10px; }
+.site-footer h4 { color: var(--gold-highlight); margin-bottom: 10px; }
 
 .social-links {
     display: flex;
@@ -418,14 +432,13 @@ body {
 
 .social-link i {
     font-size: 1.1rem;
-    color: var(--color-f4d068);
+    color: var(--gold-highlight);
 }
 
 .social-link:hover {
     opacity: 0.8;
 }
 
-/* Mobilni odziv - Horizontalna sticky traka kategorija */
 /* Pretraga menija (za sve ekrane) */
 .search-box {
     position: relative;
@@ -435,26 +448,27 @@ body {
 
 #menu-search {
     width: 100%;
-    padding: 12px 42px 12px 18px;
+    padding-block: 12px;
+    padding-inline: 18px 42px;
     font-size: 16px;
     font-family: var(--font);
-    border: 1px solid var(--color-e8e1d7);
+    border: 1px solid var(--control-border);
     border-radius: 10px;
     background-color: var(--white);
     color: var(--ink);
     outline: none;
-    box-shadow: 0 2px 8px var(--overlay-0-0-0-0-03);
+    box-shadow: 0 2px 8px var(--card-shadow);
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 #menu-search:focus {
     border-color: var(--burgundy);
-    box-shadow: 0 4px 12px var(--overlay-88-12-31-0-12);
+    box-shadow: 0 4px 12px var(--search-focus-shadow);
 }
 
 #clear-search {
     position: absolute;
-    right: 14px;
+    inset-inline-end: 14px;
     top: 50%;
     transform: translateY(-50%);
     background: none;
@@ -470,16 +484,20 @@ body {
 @media (max-width: 768px) {
     .menu-wrapper { flex-direction: column; }
 
+    #active-category-name, .menu-display {
+        scroll-margin-top: calc(var(--top-bar-h) + var(--categories-h));
+    }
+
     .categories-nav {
         flex-direction: row;
         overflow-x: auto;
         white-space: nowrap;
         position: sticky;
-        top: 50px;
+        top: var(--top-bar-h);
         z-index: 90;
         background: var(--page);
         padding: 10px 0;
-        border-bottom: 1px solid var(--color-e8e1d7);
+        border-bottom: 1px solid var(--control-border);
         -webkit-overflow-scrolling: touch;
     }
 
@@ -503,6 +521,6 @@ body {
     .detail-image-box img { height: 200px; }
 }
 
-.phone-link { color: var(--color-e6d3cd); text-decoration: none; }
-.item-left small { color: var(--color-888); font-size: 11px; text-transform: uppercase; }
-.no-results { text-align: center; color: var(--color-777); padding: 20px; }
+.phone-link { color: var(--footer-text); text-decoration: none; }
+.item-left small { color: var(--category-caption); font-size: 11px; text-transform: uppercase; }
+.no-results { text-align: center; color: var(--muted-text); padding: 20px; }

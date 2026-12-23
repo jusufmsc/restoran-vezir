@@ -26,14 +26,17 @@ export function localize({ code, menu, labels: t }) {
     document.getElementById('contact-title').innerText = t.contactTitle;
     document.getElementById('social-title').innerText = t.socialTitle;
 
-    const modalContentBtns = document.querySelectorAll('.side-options button');
-    if (modalContentBtns.length === 7) {
-        modalContentBtns[0].innerText = t.mKajmak;
-        modalContentBtns[1].innerText = t.mAjvar;
-        modalContentBtns[2].innerText = t.mLepinja;
-        modalContentBtns[3].innerText = t.mJogurt;
-        modalContentBtns[4].innerText = t.mSudzukica;
-        modalContentBtns[5].innerText = t.mKobasica;
-        modalContentBtns[6].innerText = t.mSenf;
-    }
+    const sideLabels = {
+        kajmak: t.mKajmak,
+        ajvar: t.mAjvar,
+        lepinja: t.mLepinja,
+        jogurt: t.mJogurt,
+        sudzukica_komad: t.mSudzukica,
+        kobasica_komad: t.mKobasica,
+        senf: t.mSenf,
+    };
+    document.querySelectorAll('.side-options [data-side]').forEach(button => {
+        const label = sideLabels[button.dataset.side];
+        if (label) button.textContent = label;
+    });
 }

@@ -10,6 +10,27 @@ let category = 'pica';
 let language;
 let request = 0;
 
+const topBar = document.querySelector('.top-bar');
+const categories = document.querySelector('.categories-nav');
+
+function updateStickyHeights() {
+    const topHeight = topBar.getBoundingClientRect().height;
+    const navHeight = categories.getBoundingClientRect().height;
+    const style = document.documentElement.style;
+    style.setProperty('--top-bar-h', topHeight + 'px');
+    style.setProperty('--categories-h', navHeight + 'px');
+}
+
+updateStickyHeights();
+if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(updateStickyHeights);
+    observer.observe(topBar, { box: 'border-box' });
+    observer.observe(categories, { box: 'border-box' });
+} else {
+    window.addEventListener('load', updateStickyHeights);
+    window.addEventListener('resize', updateStickyHeights);
+}
+
 function render() {
     if (!language) return;
     clear.style.display = search.value ? 'block' : 'none';
@@ -57,7 +78,10 @@ clear.addEventListener('click', () => {
     render();
     search.focus();
 });
-bindModals(key => showDetail(language.menu.sideDetails[key], null, language.labels, render));
+bindModals(key => {
+    const item = language?.menu.sideDetails?.[key];
+    if (item) showDetail(item, null, language.labels, render);
+});
 document.getElementById('btn-google').addEventListener('click', () => window.gtag?.('event', 'klik_google_ocjena'));
 document.querySelector('.phone-link').addEventListener('click', () => window.gtag?.('event', 'klik_telefon'));
 
