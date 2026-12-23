@@ -45,7 +45,7 @@ function appendItem(parent, item, label, open, categoryName) {
     parent.append(line);
 }
 
-function appendAccordion(name, expanded) {
+function appendAccordion(section, name, expanded) {
     const button = document.createElement('button');
     button.className = 'accordion-btn';
     button.innerHTML = '<span></span><span>▼</span>';
@@ -59,22 +59,32 @@ function appendAccordion(name, expanded) {
     }
     setExpanded(expanded);
     button.addEventListener('click', () => setExpanded(content.hidden));
-    list.append(button, content);
+    section.append(button, content);
     return content;
 }
 
 export function renderMenu({ menu, labels }, category, query, open) {
     const term = normalize(query.trim());
     let count = 0;
+    title.hidden = !term;
     title.textContent = term ? labels.results + ': "' + query + '"' : menu.categories[category];
     list.textContent = '';
-    const keys = term ? Object.keys(menu.items) : [category];
-    for (const key of keys) {
+    for (const key of Object.keys(menu.items)) {
+        const section = term ? list : document.createElement('section');
+        if (!term) {
+            section.className = 'menu-category';
+            section.dataset.category = key;
+            const heading = document.createElement('h3');
+            heading.className = 'active-category-title';
+            heading.textContent = menu.categories[key];
+            section.append(heading);
+            list.append(section);
+        }
         const groups = menu.items[key];
         // Portion names like "Petica" rely on the category name "Ćevapi".
         const categoryMatch = term && normalize(menu.categories[key]) === term;
         for (const [index, group] of groups.entries()) {
-            const parent = !term && groups.length > 1 ? appendAccordion(group.subcategory, index === 0) : list;
+            const parent = !term && groups.length > 1 ? appendAccordion(section, group.subcategory, index === 0) : section;
             for (const item of group.items) {
                 if (term && !categoryMatch && !normalize(item.name).includes(term) && !normalize(item.desc).includes(term)) continue;
                 count++;

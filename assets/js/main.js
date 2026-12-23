@@ -1,3 +1,4 @@
+import { activeCategory, initCategories } from './categories.js';
 import { loadLanguage, preferredLanguage, rememberLanguage } from './languages/index.js';
 import { localize } from './localize.js';
 import { renderMenu } from './menu.js';
@@ -6,38 +7,16 @@ import { updateOpenStatus } from './status.js';
 
 const search = document.getElementById('menu-search');
 const clear = document.getElementById('clear-search');
-let category = 'pica';
 let language;
 let request = 0;
 let searchTimer;
-
-const topBar = document.querySelector('.top-bar');
-const categories = document.querySelector('.categories-nav');
-
-function updateStickyHeights() {
-    const topHeight = topBar.getBoundingClientRect().height;
-    const navHeight = categories.getBoundingClientRect().height;
-    const style = document.documentElement.style;
-    style.setProperty('--top-bar-h', topHeight + 'px');
-    style.setProperty('--categories-h', navHeight + 'px');
-}
-
-updateStickyHeights();
-if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(updateStickyHeights);
-    observer.observe(topBar, { box: 'border-box' });
-    observer.observe(categories, { box: 'border-box' });
-} else {
-    window.addEventListener('load', updateStickyHeights);
-    window.addEventListener('resize', updateStickyHeights);
-}
 
 function render() {
     clearTimeout(searchTimer);
     if (!language) return;
     resetDetails();
     clear.style.display = search.value ? 'block' : 'none';
-    return renderMenu(language, category, search.value, (item, key) => {
+    return renderMenu(language, activeCategory(), search.value, (item, key) => {
         window.gtag?.('event', 'detalji_jela', { naziv_jela: item.name, kategorija: key });
         showDetail(item, key, language.labels, render);
     });
@@ -61,24 +40,18 @@ document.querySelectorAll('[data-lang]').forEach(button => {
     button.addEventListener('click', () => changeLanguage(button.dataset.lang, true));
 });
 
-document.querySelectorAll('.cat-btn').forEach(button => {
-    button.addEventListener('click', () => {
-        category = button.id.slice(4);
-        document.querySelector('.cat-btn.active')?.classList.remove('active');
-        button.classList.add('active');
+initCategories((category, scrollToCategory) => {
+    const leavingDetail = Boolean(document.querySelector('.detail-view'));
+    if (leavingDetail) {
+        // Let the browser finish restoring the list's history position first.
+        window.addEventListener('popstate', () => requestAnimationFrame(scrollToCategory), { once: true });
+    }
+    if (search.value || !document.querySelector('.menu-category')) {
         search.value = '';
         render();
-        window.gtag?.('event', 'klik_kategorija', { kategorija: category, jezik: document.documentElement.lang });
-        if (window.innerWidth <= 768) {
-            const nav = categories.getBoundingClientRect();
-            const active = button.getBoundingClientRect();
-            categories.scrollBy({
-                left: active.left + active.width / 2 - nav.left - nav.width / 2,
-                behavior: 'smooth',
-            });
-            document.getElementById('active-category-name').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    });
+    }
+    if (!leavingDetail) scrollToCategory();
+    window.gtag?.('event', 'klik_kategorija', { kategorija: category, jezik: document.documentElement.lang });
 });
 
 search.addEventListener('input', () => {

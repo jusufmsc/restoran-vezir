@@ -111,6 +111,9 @@ function element(tag, className, text) {
 
 function renderDetail(item, catKey, t) {
     const container = document.getElementById('items-container');
+    const heading = document.getElementById('active-category-name');
+    heading.hidden = false;
+    if (catKey) heading.textContent = document.getElementById('btn-' + catKey).textContent;
     const backButton = element('button', 'back-btn', t.backBtn);
     backButton.addEventListener('click', () => history.back());
 
@@ -142,7 +145,8 @@ function renderDetail(item, catKey, t) {
 
     view.append(info, imageBox);
     container.replaceChildren(backButton, view);
-    if (window.innerWidth <= 768) {
-        document.querySelector('.menu-display').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    document.querySelector('.menu-display').scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        block: 'start',
+    });
 }
