@@ -626,6 +626,27 @@ button.menu-item:active { background: var(--side-hover); }
     cursor: pointer;
 }
 
+.basket-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#basket-icon { flex: none; color: var(--gold-highlight); }
+#list-count { font-variant-numeric: tabular-nums; }
+
+.basket-dot {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold-highlight), 0 2px 4px var(--top-bar-shadow);
+    pointer-events: none;
+    z-index: 1200;
+}
+
 #list-bar bdi { color: var(--gold-highlight); white-space: nowrap; }
 #list-modal::backdrop { background: var(--modal-backdrop); }
 #list-modal {

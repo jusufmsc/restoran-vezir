@@ -137,7 +137,14 @@
     </footer>
 
     <button id="list-bar" type="button" aria-haspopup="dialog" aria-controls="list-modal" hidden>
-        <span><span id="list-label"></span> <bdi id="list-count"></bdi></span>
+        <span class="basket-label">
+            <svg id="basket-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 10h20l-3 10H5zM6 10l5-7m7 7-5-7M10 14v2m4-2v2"/>
+            </svg>
+            <span id="list-label"></span>
+            <bdi id="list-count"></bdi>
+        </span>
         <span><span class="estimate-label"></span> <bdi id="bar-total"></bdi></span>
     </button>
 

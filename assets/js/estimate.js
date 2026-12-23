@@ -66,6 +66,82 @@ function control(symbol, label, action) {
 }
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const badge = document.getElementById('list-count');
+const basketIcon = document.getElementById('basket-icon');
+const flights = new Set();
+let trueCount = 0;
+let frame;
+
+function displayCount(pop = false) {
+    badge.textContent = '(' + numbers.format(trueCount - flights.size) + ')';
+    if (!pop) return;
+    for (const target of [basketIcon, badge]) {
+        target.getAnimations().forEach(animation => animation.cancel());
+        if (reducedMotion.matches) {
+            target.animate([{ opacity: 0.65 }, { opacity: 1 }], 140);
+        } else {
+            target.animate([
+                { transform: 'scale(1)', easing: 'ease-out' },
+                { transform: 'scale(1.28)', offset: 0.35, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+                { transform: 'scale(1)' },
+            ], 280);
+        }
+    }
+}
+
+function center(element) {
+    const rect = element.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
+function removeFlight(flight) {
+    flight.dot.remove();
+    flights.delete(flight);
+}
+
+function animateFlights(now) {
+    frame = null;
+    if (!flights.size) return;
+    // Track the sticky target through scrolling, resizing and direction changes.
+    const end = center(badge);
+    const host = dialog.open ? dialog : document.body;
+    for (const flight of flights) {
+        const { dot, start, started, lift } = flight;
+        const progress = Math.max(0, (now - started) / 600);
+        if (progress >= 1 || reducedMotion.matches) {
+            removeFlight(flight);
+            displayCount(true);
+            continue;
+        }
+        if (dot.parentNode !== host) host.append(dot);
+        const t = progress * progress * (3 - 2 * progress);
+        const x = start.x + (end.x - start.x) * t;
+        const y = start.y + (end.y - start.y) * t - 4 * lift * t * (1 - t);
+        dot.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${1 - 0.55 * t})`;
+    }
+    if (flights.size) frame = requestAnimationFrame(animateFlights);
+}
+
+function addToList(key, button) {
+    if (reducedMotion.matches) {
+        changeQuantity(key, 1);
+        displayCount(true);
+        return;
+    }
+    const start = center(button);
+    const dot = document.createElement('span');
+    dot.className = 'basket-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    dot.style.transform = `translate3d(${start.x}px, ${start.y}px, 0) translate(-50%, -50%)`;
+    (dialog.open ? dialog : document.body).append(dot);
+    const flight = { key, dot, start, started: performance.now() };
+    // Reserve one badge increment before updating totals and revealing the bar.
+    flights.add(flight);
+    changeQuantity(key, 1);
+    const end = center(badge);
+    flight.lift = Math.min(120, Math.max(40, Math.hypot(end.x - start.x, end.y - start.y) * 0.22));
+    if (frame == null) frame = requestAnimationFrame(animateFlights);
+}
 
 function squeezeButton(button) {
     button.classList.add('squeeze');
@@ -102,7 +178,7 @@ export function createAddButton(item, { detail = false, key = estimateKey(item) 
     const label = labels.addItem || 'Add to list';
     const button = control(detail ? label : '+', label + ' · ' + item.name, event => {
         event.stopPropagation();
-        changeQuantity(key, 1);
+        addToList(key, event.currentTarget);
     });
     button.className = detail ? 'detail-add' : 'add-item';
     button.addEventListener('keydown', event => event.stopPropagation());
@@ -111,6 +187,14 @@ export function createAddButton(item, { detail = false, key = estimateKey(item) 
 
 function changeQuantity(key, delta) {
     const quantity = (quantities.get(key) || 0) + delta;
+    // A removal can supersede additions still on their way to the badge.
+    if (delta < 0) {
+        for (const flight of flights) {
+            if (flight.key !== key) continue;
+            removeFlight(flight);
+            if (quantity > 0) break;
+        }
+    }
     if (quantity <= 0) {
         rememberRemoval(key);
         quantities.delete(key);
@@ -137,7 +221,7 @@ function appendLine(key) {
     controls.append(
         control('−', labels.decrease + ' · ' + name, () => changeQuantity(key, -1)),
         document.createElement('bdi'),
-        squeezeButton(control('+', labels.increase + ' · ' + name, () => changeQuantity(key, 1)))
+        squeezeButton(control('+', labels.increase + ' · ' + name, event => addToList(key, event.currentTarget)))
     );
     const remove = control(labels.removeItem, labels.removeItem + ' · ' + name,
         () => changeQuantity(key, -quantities.get(key)));
@@ -159,7 +243,8 @@ function updateTotals() {
     const formatted = money.format(total / 100);
     document.getElementById('list-total').textContent = formatted;
     document.getElementById('bar-total').textContent = formatted;
-    document.getElementById('list-count').textContent = '(' + numbers.format(count) + ')';
+    trueCount = count;
+    displayCount();
     bar.hidden = count === 0;
     positionUndo();
     if (!count && dialog.open) history.back();
@@ -167,6 +252,7 @@ function updateTotals() {
 
 document.getElementById('list-clear').addEventListener('click', () => {
     rememberRemoval();
+    flights.forEach(removeFlight);
     quantities.clear();
     lines.replaceChildren();
     updateTotals();
