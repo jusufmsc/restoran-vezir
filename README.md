@@ -2,7 +2,7 @@
 
 I built this online restaurant menu independently as a solo project to practice web development and learn how to deploy and maintain a real website. The menu is in active use at Restoran Vezir. Customers scan printed QR codes to open it on their phones.
 
-**Live demo** — _Add the public menu URL here._
+**Live demo** — https://jusufmsc.github.io/restoran-vezir/
 
 ## What customers can do
 
