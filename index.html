@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="./assets/images/logo.jpg">
+    <link rel="icon" href="./assets/images/logo.webp">
     <title>Restoran Vezir - Meni</title>
     <link rel="stylesheet" href="./assets/css/theme.css">
     <link rel="stylesheet" href="./assets/css/style.css">
@@ -46,25 +46,38 @@
 
     <!-- Meni Sekcija -->
     <main class="menu-container" id="menu-section">
-        <h2 class="section-title" id="cat-title">Meni</h2>
-        <div class="search-box">
-            <input type="text" id="menu-search" placeholder="🔍 Pretraži jelo ili piće...">
-            <button id="clear-search" style="display: none;">&times;</button>
+        <div class="menu-toolbar">
+            <div class="search-box" role="search">
+                <button type="button" id="search-toggle" aria-label="Search" aria-expanded="false" aria-controls="menu-search">
+                    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="10" cy="10" r="7"/>
+                        <path d="m15 15 6 6"/>
+                    </svg>
+                </button>
+                <input type="text" id="menu-search" placeholder="Pretraži jelo ili piće..." disabled>
+                <button type="button" id="clear-search" aria-label="Zatvori pretragu" disabled>&times;</button>
+            </div>
+            <h2 class="section-title" id="cat-title">Meni</h2>
         </div>
 
         <div class="menu-wrapper">
             <!-- Navigacija Kategorija -->
             <nav class="categories-nav">
-                <button class="cat-btn active" id="btn-pica">Pića</button>
-                <button class="cat-btn" id="btn-supe">Kuhana Jela & Supe</button>
-                <button class="cat-btn" id="btn-cevapi">Ćevapi</button>
-                <button class="cat-btn" id="btn-ostala">Ostala jela</button>
-                <button class="cat-btn" id="btn-piletina">Pileći Specijaliteti</button>
-                <button class="cat-btn" id="btn-mijesano">Miješana Mesa & Plate</button>
-                <button class="cat-btn" id="btn-riba">Riba & Morski Plodovi</button>
-                <button class="cat-btn" id="btn-salate">Salate</button>
-                <button class="cat-btn" id="btn-prilozi">Prilozi & Sosevi</button>
-                <button class="cat-btn" id="btn-slatko">Deserti</button>
+                <div class="category-track">
+                    <span class="category-pill hover-pill" aria-hidden="true"></span>
+                    <span class="category-pill active-pill" aria-hidden="true"></span>
+                    <button class="cat-btn active" id="btn-pica">Pića</button>
+                    <button class="cat-btn" id="btn-supe">Kuhana Jela & Supe</button>
+                    <button class="cat-btn" id="btn-cevapi">Ćevapi</button>
+                    <button class="cat-btn" id="btn-ostala">Ostala jela</button>
+                    <button class="cat-btn" id="btn-piletina">Pileći Specijaliteti</button>
+                    <button class="cat-btn" id="btn-mijesano">Miješana Mesa & Plate</button>
+                    <button class="cat-btn" id="btn-riba">Riba & Morski Plodovi</button>
+                    <button class="cat-btn" id="btn-salate">Salate</button>
+                    <button class="cat-btn" id="btn-prilozi">Prilozi & Sosevi</button>
+                    <button class="cat-btn" id="btn-slatko">Deserti</button>
+                </div>
             </nav>
 
             <!-- Prikaz Jela -->
@@ -135,6 +148,36 @@
             </div>
         </div>
     </footer>
+
+    <button id="list-bar" type="button" aria-haspopup="dialog" aria-controls="list-modal" hidden>
+        <span class="basket-label">
+            <svg id="basket-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 10h20l-3 10H5zM6 10l5-7m7 7-5-7M10 14v2m4-2v2"/>
+            </svg>
+            <span id="list-label"></span>
+            <bdi id="list-count"></bdi>
+        </span>
+        <span><span class="estimate-label"></span> <bdi id="bar-total"></bdi></span>
+    </button>
+
+    <dialog id="list-modal" class="modal-card" aria-labelledby="list-title">
+        <h3 id="list-title"></h3>
+        <button id="list-close" type="button" class="close-modal" autofocus>&times;</button>
+        <div id="list-lines"></div>
+        <p class="list-summary" aria-live="polite">
+            <span class="estimate-label"></span> <bdi id="list-total"></bdi>
+        </p>
+        <button type="button" id="list-clear"></button>
+    </dialog>
+
+    <div id="undo-layer" hidden>
+        <div class="undo-toast">
+            <span id="undo-message" role="status" aria-live="polite" aria-atomic="true"></span>
+            <button type="button" id="undo-action"></button>
+            <span class="undo-progress" aria-hidden="true"></span>
+        </div>
+    </div>
 
     <script type="module" src="./assets/js/main.js"></script>
 </body>

@@ -1,7 +1,20 @@
+import { localizeList } from './estimate.js';
+
 export function localize({ code, menu, labels: t }) {
     document.documentElement.lang = code;
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('menu-search').placeholder = t.placeholder;
+    document.getElementById('list-label').textContent = t.listTitle;
+    document.getElementById('list-title').textContent = t.listTitle;
+    document.getElementById('list-close').setAttribute('aria-label', t.closeList);
+    document.getElementById('list-clear').textContent = t.clearList;
+    document.querySelectorAll('.estimate-label').forEach(label => {
+        label.textContent = t.estimate;
+    });
+    localizeList(code, menu, t);
+    const search = document.getElementById('menu-search');
+    search.placeholder = t.placeholder.replace(/^🔍\s*/, '');
+    search.setAttribute('aria-label', search.placeholder);
+    document.getElementById('clear-search').setAttribute('aria-label', t.closeSearch);
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === code);
     });
@@ -26,14 +39,17 @@ export function localize({ code, menu, labels: t }) {
     document.getElementById('contact-title').innerText = t.contactTitle;
     document.getElementById('social-title').innerText = t.socialTitle;
 
-    const modalContentBtns = document.querySelectorAll('.side-options button');
-    if (modalContentBtns.length === 7) {
-        modalContentBtns[0].innerText = t.mKajmak;
-        modalContentBtns[1].innerText = t.mAjvar;
-        modalContentBtns[2].innerText = t.mLepinja;
-        modalContentBtns[3].innerText = t.mJogurt;
-        modalContentBtns[4].innerText = t.mSudzukica;
-        modalContentBtns[5].innerText = t.mKobasica;
-        modalContentBtns[6].innerText = t.mSenf;
-    }
+    const sideLabels = {
+        kajmak: t.mKajmak,
+        ajvar: t.mAjvar,
+        lepinja: t.mLepinja,
+        jogurt: t.mJogurt,
+        sudzukica_komad: t.mSudzukica,
+        kobasica_komad: t.mKobasica,
+        senf: t.mSenf,
+    };
+    document.querySelectorAll('.side-options [data-side]').forEach(button => {
+        const label = sideLabels[button.dataset.side];
+        if (label) button.textContent = label;
+    });
 }

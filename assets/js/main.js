@@ -1,19 +1,23 @@
+import { activeCategory, initCategories } from './categories.js';
 import { loadLanguage, preferredLanguage, rememberLanguage } from './languages/index.js';
 import { localize } from './localize.js';
 import { renderMenu } from './menu.js';
-import { showDetail, bindModals } from './details.js';
+import { showDetail, bindModals, resetDetails } from './details.js';
 import { updateOpenStatus } from './status.js';
 
 const search = document.getElementById('menu-search');
 const clear = document.getElementById('clear-search');
-let category = 'pica';
+const toggle = document.getElementById('search-toggle');
+const searchBox = toggle.closest('.search-box');
 let language;
 let request = 0;
+let searchTimer;
 
 function render() {
+    clearTimeout(searchTimer);
     if (!language) return;
-    clear.style.display = search.value ? 'block' : 'none';
-    renderMenu(language, category, search.value, (item, key) => {
+    resetDetails();
+    return renderMenu(language, activeCategory(), search.value, (item, key) => {
         window.gtag?.('event', 'detalji_jela', { naziv_jela: item.name, kategorija: key });
         showDetail(item, key, language.labels, render);
     });
@@ -37,27 +41,58 @@ document.querySelectorAll('[data-lang]').forEach(button => {
     button.addEventListener('click', () => changeLanguage(button.dataset.lang, true));
 });
 
-document.querySelectorAll('.cat-btn').forEach(button => {
-    button.addEventListener('click', () => {
-        category = button.id.slice(4);
-        document.querySelector('.cat-btn.active')?.classList.remove('active');
-        button.classList.add('active');
+initCategories((category, scrollToCategory) => {
+    const leavingDetail = Boolean(document.querySelector('.detail-view'));
+    if (leavingDetail) {
+        // Let the browser finish restoring the list's history position first.
+        window.addEventListener('popstate', () => requestAnimationFrame(scrollToCategory), { once: true });
+    }
+    if (search.value || !document.querySelector('.menu-category')) {
         search.value = '';
         render();
-        window.gtag?.('event', 'klik_kategorija', { kategorija: category, jezik: document.documentElement.lang });
-        if (window.innerWidth <= 768) {
-            document.getElementById('active-category-name').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    });
+    }
+    if (!leavingDetail) scrollToCategory();
+    window.gtag?.('event', 'klik_kategorija', { kategorija: category, jezik: document.documentElement.lang });
 });
 
-search.addEventListener('input', render);
-clear.addEventListener('click', () => {
-    search.value = '';
-    render();
-    search.focus();
+search.addEventListener('input', () => {
+    const count = render();
+    const term = search.value.trim();
+    if (!term || count == null) return;
+    searchTimer = setTimeout(() => {
+        const params = { search_term: term, result_count: count };
+        window.gtag?.('event', 'search', params);
+        if (!count) window.gtag?.('event', 'search_no_results', params);
+    }, 600);
 });
-bindModals(key => showDetail(language.menu.sideDetails[key], null, language.labels, render));
+function setSearchOpen(open, returnFocus = true) {
+    searchBox.classList.toggle('expanded', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    search.disabled = clear.disabled = !open;
+    if (open) {
+        search.focus();
+    } else {
+        const hadFilter = search.value.trim() !== '';
+        search.value = '';
+        if (hadFilter) render();
+        if (returnFocus) toggle.focus({ preventScroll: true });
+    }
+}
+
+toggle.addEventListener('click', () => setSearchOpen(search.disabled));
+clear.addEventListener('click', () => setSearchOpen(false));
+document.addEventListener('click', event => {
+    if (!search.disabled && !search.value.trim() && !searchBox.contains(event.target)) {
+        setSearchOpen(false, false);
+    }
+});
+bindModals(key => language?.menu.sideDetails?.[key]);
+window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing && !event.repeat && !search.disabled) {
+        event.preventDefault();
+        setSearchOpen(false);
+    }
+});
 document.getElementById('btn-google').addEventListener('click', () => window.gtag?.('event', 'klik_google_ocjena'));
 document.querySelector('.phone-link').addEventListener('click', () => window.gtag?.('event', 'klik_telefon'));
 
