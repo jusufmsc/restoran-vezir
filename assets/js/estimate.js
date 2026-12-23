@@ -65,6 +65,33 @@ function control(symbol, label, action) {
     return button;
 }
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function squeezeButton(button) {
+    button.classList.add('squeeze');
+    let animation;
+    function squeeze() {
+        animation?.cancel();
+        if (reducedMotion.matches) {
+            animation = button.animate([{ opacity: 0.75 }, { opacity: 1 }], 120);
+            return;
+        }
+        animation = button.animate([
+            { transform: 'scale(1)', easing: 'ease-out' },
+            { transform: 'scale(0.86)', offset: 80 / 340, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+            { transform: 'scale(1)' },
+        ], 340);
+    }
+    button.addEventListener('pointerdown', event => {
+        if (event.button === 0) squeeze();
+    });
+    // Keyboard and assistive clicks have no preceding pointer press.
+    button.addEventListener('click', event => {
+        if (event.detail === 0) squeeze();
+    });
+    return button;
+}
+
 // History restores cloned item objects, so keep the key alongside the detail state.
 export function estimateKey(item) {
     return itemKeys.get(item);
@@ -79,7 +106,7 @@ export function createAddButton(item, { detail = false, key = estimateKey(item) 
     });
     button.className = detail ? 'detail-add' : 'add-item';
     button.addEventListener('keydown', event => event.stopPropagation());
-    return button;
+    return squeezeButton(button);
 }
 
 function changeQuantity(key, delta) {
@@ -110,7 +137,7 @@ function appendLine(key) {
     controls.append(
         control('−', labels.decrease + ' · ' + name, () => changeQuantity(key, -1)),
         document.createElement('bdi'),
-        control('+', labels.increase + ' · ' + name, () => changeQuantity(key, 1))
+        squeezeButton(control('+', labels.increase + ' · ' + name, () => changeQuantity(key, 1)))
     );
     const remove = control(labels.removeItem, labels.removeItem + ' · ' + name,
         () => changeQuantity(key, -quantities.get(key)));

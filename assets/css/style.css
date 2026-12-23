@@ -86,7 +86,7 @@ body {
     transition: all 0.3s ease;
 }
 
-.lang-btn.active, .lang-btn:hover {
+.lang-btn.active {
     background-color: var(--gold);
     color: var(--burgundy);
 }
@@ -177,7 +177,7 @@ body {
     box-shadow: 0 2px 4px var(--category-shadow);
 }
 
-.cat-btn:hover, .cat-btn.active {
+.cat-btn.active {
     background: var(--burgundy);
     color: var(--white);
     border-color: var(--burgundy);
@@ -252,7 +252,7 @@ button.menu-item {
     transition: background-color 0.15s;
 }
 
-button.menu-item:hover, button.menu-item:focus-visible { background: var(--accordion-background); }
+button.menu-item:focus-visible { background: var(--accordion-background); }
 button.menu-item:active { background: var(--side-hover); }
 
 .item-thumbnail {
@@ -346,10 +346,6 @@ button.menu-item:active { background: var(--side-hover); }
     transition: background 0.2s;
 }
 
-.side-rec-btn:hover {
-    background: var(--recommendation-hover);
-}
-
 .detail-image-box {
     width: 180px;
     text-align: center;
@@ -413,11 +409,6 @@ button.menu-item:active { background: var(--side-hover); }
     font-weight: 600;
     color: var(--side-text);
     transition: background 0.2s;
-}
-
-.side-options button:hover {
-    background: var(--side-hover);
-    color: var(--burgundy);
 }
 
 .lightbox-content {
@@ -486,10 +477,6 @@ button.menu-item:active { background: var(--side-hover); }
 .social-link i {
     font-size: 1.1rem;
     color: var(--gold-highlight);
-}
-
-.social-link:hover {
-    opacity: 0.8;
 }
 
 /* Pretraga menija (za sve ekrane) */
@@ -579,6 +566,27 @@ button.menu-item:active { background: var(--side-hover); }
 .no-results { text-align: center; color: var(--muted-text); padding: 20px; }
 
 /* Estimate */
+.squeeze {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transform-origin: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .squeeze:hover { box-shadow: 0 0 0 3px var(--badge-border); }
+    .lang-btn:hover { background-color: var(--gold); color: var(--burgundy); }
+    .cat-btn:hover {
+        background: var(--burgundy);
+        color: var(--white);
+        border-color: var(--burgundy);
+        box-shadow: 0 4px 10px var(--category-active-shadow);
+    }
+    button.menu-item:hover { background: var(--accordion-background); }
+    .side-rec-btn:hover { background: var(--recommendation-hover); }
+    .side-options button:hover { background: var(--side-hover); color: var(--burgundy); }
+    .social-link:hover { opacity: 0.8; }
+}
+
 .add-item, .list-controls button {
     flex: none;
     width: 44px;
