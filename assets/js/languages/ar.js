@@ -164,6 +164,7 @@ export const menu = {
 };
 
 export const labels = {
+    closeSearch: "إغلاق البحث",
     itemRemoved: "تمت إزالة {name}",
     listCleared: "تم مسح القائمة",
     undo: "تراجع",

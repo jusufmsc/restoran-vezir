@@ -11,7 +11,10 @@ export function localize({ code, menu, labels: t }) {
         label.textContent = t.estimate;
     });
     localizeList(code, menu, t);
-    document.getElementById('menu-search').placeholder = t.placeholder;
+    const search = document.getElementById('menu-search');
+    search.placeholder = t.placeholder.replace(/^🔍\s*/, '');
+    search.setAttribute('aria-label', search.placeholder);
+    document.getElementById('clear-search').setAttribute('aria-label', t.closeSearch);
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === code);
     });

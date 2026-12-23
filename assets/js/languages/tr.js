@@ -164,6 +164,7 @@ export const menu = {
 };
 
 export const labels = {
+    closeSearch: "Aramayı kapat",
     itemRemoved: "{name} kaldırıldı",
     listCleared: "Liste temizlendi",
     undo: "Geri al",

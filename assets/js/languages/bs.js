@@ -164,6 +164,7 @@ export const menu = {
 };
 
 export const labels = {
+    closeSearch: "Zatvori pretragu",
     itemRemoved: "Uklonjeno: {name}",
     listCleared: "Lista je ispražnjena",
     undo: "Vrati nazad",

@@ -137,15 +137,19 @@ body {
 
 /* Main Meni Layout */
 .menu-container {
+    scroll-margin-top: calc(var(--top-bar-h) + 12px);
     max-width: 1000px;
     margin: 30px auto;
     padding: 0 15px;
 }
 
 .section-title {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
     text-align: center;
     font-size: 2rem;
-    margin-bottom: 25px;
     color: var(--burgundy);
     font-weight: 700;
 }
@@ -523,45 +527,69 @@ button.menu-item:active { background: var(--side-hover); }
     color: var(--gold-highlight);
 }
 
-/* Pretraga menija (za sve ekrane) */
+.menu-toolbar {
+    display: flex;
+    align-items: center;
+    margin-block-end: 22px;
+}
+
 .search-box {
-    position: relative;
-    width: 100%;
-    margin: 0 auto 22px auto;
-}
-
-#menu-search {
-    width: 100%;
-    padding-block: 12px;
-    padding-inline: 18px 42px;
-    font-size: 16px;
-    font-family: var(--font);
+    display: flex;
+    align-items: center;
+    flex: none;
+    inline-size: 46px;
+    overflow: hidden;
     border: 1px solid var(--control-border);
-    border-radius: 10px;
-    background-color: var(--white);
-    color: var(--ink);
-    outline: none;
+    border-radius: 999px;
+    background: var(--white);
     box-shadow: 0 2px 8px var(--card-shadow);
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: inline-size 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 160ms, box-shadow 160ms;
 }
 
-#menu-search:focus {
+.search-box.expanded { inline-size: min(65%, 560px); }
+
+.search-box:focus-within {
     border-color: var(--burgundy);
     box-shadow: 0 4px 12px var(--search-focus-shadow);
 }
 
-#clear-search {
-    position: absolute;
-    inset-inline-end: 14px;
-    top: 50%;
-    transform: translateY(-50%);
+.search-box button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    block-size: 44px;
+    border-radius: 50%;
+    outline-offset: -4px;
     background: none;
     border: none;
     font-size: 22px;
     color: var(--burgundy);
     cursor: pointer;
-    padding: 0 5px;
     line-height: 1;
+}
+
+#menu-search {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: 8px;
+    font-size: 16px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    outline: none;
+}
+
+#menu-search, #clear-search {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 100ms;
+}
+
+.expanded #menu-search, .expanded #clear-search {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 160ms 90ms;
 }
 
 /* Mobilni odziv - Horizontalna sticky traka kategorija */
@@ -571,9 +599,9 @@ button.menu-item:active { background: var(--side-hover); }
         font-size: 0.88rem;
     }
 
-    #menu-search {
-        border-radius: 25px;
-    }
+    .search-box.expanded { inline-size: 100%; }
+    .menu-toolbar .section-title { transition: opacity 140ms 120ms; }
+    .search-box.expanded + .section-title { opacity: 0; transition-delay: 0ms; }
 
     .detail-view { flex-direction: column; }
     .detail-image-box { width: 100%; }
@@ -581,6 +609,11 @@ button.menu-item:active { background: var(--side-hover); }
 }
 
 .phone-link { color: var(--footer-text); text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-toolbar .search-box, .menu-toolbar .section-title,
+    .menu-toolbar #menu-search, .menu-toolbar #clear-search { transition: none; }
+}
 .item-left small { color: var(--category-caption); font-size: 11px; text-transform: uppercase; }
 .no-results { text-align: center; color: var(--muted-text); padding: 20px; }
 

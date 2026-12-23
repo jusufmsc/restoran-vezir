@@ -7,6 +7,8 @@ import { updateOpenStatus } from './status.js';
 
 const search = document.getElementById('menu-search');
 const clear = document.getElementById('clear-search');
+const toggle = document.getElementById('search-toggle');
+const searchBox = toggle.closest('.search-box');
 let language;
 let request = 0;
 let searchTimer;
@@ -15,7 +17,6 @@ function render() {
     clearTimeout(searchTimer);
     if (!language) return;
     resetDetails();
-    clear.style.display = search.value ? 'block' : 'none';
     return renderMenu(language, activeCategory(), search.value, (item, key) => {
         window.gtag?.('event', 'detalji_jela', { naziv_jela: item.name, kategorija: key });
         showDetail(item, key, language.labels, render);
@@ -64,12 +65,34 @@ search.addEventListener('input', () => {
         if (!count) window.gtag?.('event', 'search_no_results', params);
     }, 600);
 });
-clear.addEventListener('click', () => {
-    search.value = '';
-    render();
-    search.focus();
+function setSearchOpen(open, returnFocus = true) {
+    searchBox.classList.toggle('expanded', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    search.disabled = clear.disabled = !open;
+    if (open) {
+        search.focus();
+    } else {
+        const hadFilter = search.value.trim() !== '';
+        search.value = '';
+        if (hadFilter) render();
+        if (returnFocus) toggle.focus({ preventScroll: true });
+    }
+}
+
+toggle.addEventListener('click', () => setSearchOpen(search.disabled));
+clear.addEventListener('click', () => setSearchOpen(false));
+document.addEventListener('click', event => {
+    if (!search.disabled && !search.value.trim() && !searchBox.contains(event.target)) {
+        setSearchOpen(false, false);
+    }
 });
 bindModals(key => language?.menu.sideDetails?.[key]);
+window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing && !event.repeat && !search.disabled) {
+        event.preventDefault();
+        setSearchOpen(false);
+    }
+});
 document.getElementById('btn-google').addEventListener('click', () => window.gtag?.('event', 'klik_google_ocjena'));
 document.querySelector('.phone-link').addEventListener('click', () => window.gtag?.('event', 'klik_telefon'));
 

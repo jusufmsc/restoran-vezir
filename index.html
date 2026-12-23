@@ -46,10 +46,19 @@
 
     <!-- Meni Sekcija -->
     <main class="menu-container" id="menu-section">
-        <h2 class="section-title" id="cat-title">Meni</h2>
-        <div class="search-box">
-            <input type="text" id="menu-search" placeholder="🔍 Pretraži jelo ili piće...">
-            <button id="clear-search" style="display: none;">&times;</button>
+        <div class="menu-toolbar">
+            <div class="search-box" role="search">
+                <button type="button" id="search-toggle" aria-label="Search" aria-expanded="false" aria-controls="menu-search">
+                    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="10" cy="10" r="7"/>
+                        <path d="m15 15 6 6"/>
+                    </svg>
+                </button>
+                <input type="text" id="menu-search" placeholder="Pretraži jelo ili piće..." disabled>
+                <button type="button" id="clear-search" aria-label="Zatvori pretragu" disabled>&times;</button>
+            </div>
+            <h2 class="section-title" id="cat-title">Meni</h2>
         </div>
 
         <div class="menu-wrapper">

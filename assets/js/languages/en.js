@@ -164,6 +164,7 @@ export const menu = {
 };
 
 export const labels = {
+    closeSearch: "Close search",
     itemRemoved: "Removed {name}",
     listCleared: "List cleared",
     undo: "Undo",
