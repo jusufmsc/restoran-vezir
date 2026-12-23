@@ -4,6 +4,11 @@ const lines = document.getElementById('list-lines');
 const quantities = new Map();
 const catalog = new Map();
 const itemKeys = new WeakMap();
+// Recommendation keys refer to the same portions as the first prilozi group.
+const sideIndexes = {
+    jogurt: 0, kajmak: 2, ajvar: 3, sudzukica_komad: 5,
+    kobasica_komad: 6, lepinja: 7, senf: 10,
+};
 let labels;
 let money;
 let numbers;
@@ -33,6 +38,16 @@ export function localizeList(code, menu, translations) {
             });
         });
     }
+    for (const [side, index] of Object.entries(sideIndexes)) {
+        const item = menu.sideDetails?.[side];
+        const key = 'prilozi:0:' + index;
+        if (item && catalog.get(key)?.cents === parsePrice(item.price)) itemKeys.set(item, key);
+    }
+    refreshUndoText();
+    rebuildLines();
+}
+
+function rebuildLines() {
     lines.replaceChildren();
     for (const key of quantities.keys()) {
         if (catalog.has(key)) appendLine(key);
@@ -50,14 +65,19 @@ function control(symbol, label, action) {
     return button;
 }
 
-export function createAddButton(item) {
-    const key = itemKeys.get(item);
-    if (!key) return null;
-    const button = control('+', labels.addItem + ' · ' + item.name, event => {
+// History restores cloned item objects, so keep the key alongside the detail state.
+export function estimateKey(item) {
+    return itemKeys.get(item);
+}
+
+export function createAddButton(item, { detail = false, key = estimateKey(item) } = {}) {
+    if (!catalog.has(key) || parsePrice(item.price) === null) return null;
+    const label = labels.addItem || 'Add to list';
+    const button = control(detail ? label : '+', label + ' · ' + item.name, event => {
         event.stopPropagation();
         changeQuantity(key, 1);
     });
-    button.className = 'add-item';
+    button.className = detail ? 'detail-add' : 'add-item';
     button.addEventListener('keydown', event => event.stopPropagation());
     return button;
 }
@@ -65,6 +85,7 @@ export function createAddButton(item) {
 function changeQuantity(key, delta) {
     const quantity = (quantities.get(key) || 0) + delta;
     if (quantity <= 0) {
+        rememberRemoval(key);
         quantities.delete(key);
         const line = document.getElementById('line-' + key);
         if (line.contains(document.activeElement)) document.getElementById('list-close').focus();
@@ -113,11 +134,98 @@ function updateTotals() {
     document.getElementById('bar-total').textContent = formatted;
     document.getElementById('list-count').textContent = '(' + numbers.format(count) + ')';
     bar.hidden = count === 0;
+    positionUndo();
     if (!count && dialog.open) history.back();
 }
 
 document.getElementById('list-clear').addEventListener('click', () => {
+    rememberRemoval();
     quantities.clear();
     lines.replaceChildren();
     updateTotals();
 });
+
+const undoLayer = document.getElementById('undo-layer');
+const undoAction = document.getElementById('undo-action');
+const undoDuration = 5000;
+let pending;
+
+function refreshUndoText() {
+    if (!pending) return;
+    const name = catalog.get(pending.key)?.name;
+    document.getElementById('undo-message').textContent = name
+        ? (labels.itemRemoved || 'Removed {name}').replace('{name}', name)
+        : labels.listCleared || 'List cleared';
+    undoAction.textContent = labels.undo || 'Undo';
+}
+
+function dismissUndo() {
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    pending = null;
+    undoLayer.hidden = true;
+    dialog.style.removeProperty('--undo-space');
+}
+
+function rememberRemoval(key) {
+    dismissUndo();
+    pending = {
+        key,
+        before: new Map(quantities),
+        started: performance.now(),
+        timer: setTimeout(dismissUndo, undoDuration),
+    };
+    undoLayer.style.setProperty('--undo-duration', undoDuration + 'ms');
+    undoLayer.style.setProperty('--undo-delay', '0ms');
+    // Flush the hidden state so consecutive removals restart the animation.
+    void undoLayer.offsetWidth;
+    undoLayer.hidden = false;
+    refreshUndoText();
+}
+
+undoAction.addEventListener('click', () => {
+    if (!pending) return;
+    const { key, before } = pending;
+    dismissUndo();
+    // Preserve the original order and any additions made during the undo window.
+    const updated = new Map(quantities);
+    quantities.clear();
+    for (const [id, amount] of before) {
+        const removed = !key || id === key ? amount : 0;
+        quantities.set(id, removed + (updated.get(id) || 0));
+        updated.delete(id);
+    }
+    for (const [id, amount] of updated) quantities.set(id, amount);
+    rebuildLines();
+    if (dialog.open) document.getElementById('list-close').focus();
+});
+
+// A native modal makes elements outside it inert, even with a higher z-index.
+export function positionUndo() {
+    if (!pending) return;
+    const host = dialog.open ? dialog : document.body;
+    if (undoLayer.parentElement !== host) {
+        undoLayer.style.setProperty('--undo-delay', (pending.started - performance.now()) + 'ms');
+        host.append(undoLayer);
+    }
+    let bottom = bar.offsetHeight;
+    if (!dialog.open) {
+        const links = Array.from(document.querySelectorAll('.site-footer a'),
+            link => link.getBoundingClientRect()).sort((a, b) => b.bottom - a.bottom);
+        for (const rect of links) {
+            if (rect.top < innerHeight && rect.bottom > innerHeight - bottom - undoLayer.offsetHeight - 20) {
+                bottom = Math.max(bottom, innerHeight - rect.top);
+            }
+        }
+    }
+    undoLayer.style.setProperty('--undo-bottom', bottom + 'px');
+    dialog.style.setProperty('--undo-space', (bar.offsetHeight + undoLayer.offsetHeight + 24) + 'px');
+}
+
+window.addEventListener('resize', positionUndo);
+window.addEventListener('scroll', positionUndo, { passive: true });
+if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(positionUndo);
+    observer.observe(bar);
+    observer.observe(undoLayer);
+}

@@ -320,6 +320,21 @@ button.menu-item:active { background: var(--side-hover); }
 .detail-price { font-size: 1.35rem; font-weight: 700; color: var(--burgundy-accent); margin: 8px 0; }
 .detail-desc { color: var(--description-text); line-height: 1.6; font-size: 0.95rem; margin-bottom: 18px; }
 
+.detail-add {
+    display: block;
+    margin-block-end: 10px;
+    padding: 10px 16px;
+    min-height: 44px;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    background: var(--burgundy);
+    color: var(--gold-highlight);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.detail-add:active { background: var(--burgundy-accent); }
+
 .side-rec-btn {
     background: var(--recommendation-background);
     border: 1px solid var(--burgundy-accent);
@@ -609,8 +624,9 @@ button.menu-item:active { background: var(--side-hover); }
     margin: auto;
     padding: 18px;
     max-width: 460px;
-    max-height: 88vh;
-    max-height: 88dvh;
+    max-height: min(88vh, 100vh - var(--undo-space, 0px));
+    max-height: min(88dvh, 100dvh - var(--undo-space, 0px));
+    inset-block-end: var(--undo-space, 0px);
     border: none;
     border-top: 5px solid var(--burgundy);
     color: var(--ink);
@@ -618,6 +634,58 @@ button.menu-item:active { background: var(--side-hover); }
 }
 
 #list-title { color: var(--burgundy); padding-inline-end: 44px; }
+
+#undo-layer {
+    position: fixed;
+    inset-inline: 12px;
+    bottom: calc(10px + max(var(--undo-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+    z-index: 1100;
+    pointer-events: none;
+}
+
+.undo-toast {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 440px;
+    margin-inline: auto;
+    padding: 4px 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--burgundy);
+    color: var(--white);
+    box-shadow: 0 3px 12px var(--scroll-button-shadow);
+    font-size: 0.875rem;
+    pointer-events: auto;
+}
+
+#undo-message { overflow-wrap: anywhere; }
+#undo-action {
+    flex: none;
+    min-height: 44px;
+    border: none;
+    background: transparent;
+    color: var(--gold-highlight);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.undo-progress {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--gold);
+    transform-origin: left;
+    animation: undo-fill var(--undo-duration) linear var(--undo-delay) both;
+}
+
+@keyframes undo-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
 #list-close, #list-clear, .list-line > button {
     background: transparent;
     color: var(--burgundy);

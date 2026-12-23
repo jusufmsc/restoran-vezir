@@ -164,6 +164,9 @@ export const menu = {
 };
 
 export const labels = {
+    itemRemoved: "Uklonjeno: {name}",
+    listCleared: "Lista je ispražnjena",
+    undo: "Vrati nazad",
     listTitle: "Moja lista",
     estimate: "Procjena",
     addItem: "Dodaj na listu",

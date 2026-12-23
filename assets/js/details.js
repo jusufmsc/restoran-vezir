@@ -1,3 +1,5 @@
+import { createAddButton, estimateKey, positionUndo } from './estimate.js';
+
 const modal = document.getElementById('recommendation-modal');
 const lightbox = document.getElementById('image-lightbox');
 const listDialog = document.getElementById('list-modal');
@@ -10,6 +12,7 @@ let returnToList;
 function showOverlay(overlay) {
     if (overlay === 'list' && !listDialog.open) listDialog.showModal();
     if (overlay !== 'list' && listDialog.open) listDialog.close();
+    positionUndo();
     modal.style.display = overlay === 'sides' ? 'flex' : 'none';
     lightbox.style.display = overlay === 'zoom' ? 'flex' : 'none';
     if (overlay === 'zoom') {
@@ -29,7 +32,7 @@ function openOverlay(overlay) {
 export function showDetail(item, catKey, translations, back) {
     labels = translations;
     returnToList = back;
-    current = { item, catKey, depth: 1 };
+    current = { item, catKey, key: estimateKey(item), depth: 1 };
     history.pushState({ menuDetail: current }, '');
     renderDetail(item, catKey, labels);
 }
@@ -88,7 +91,7 @@ export function bindModals(getSide) {
         if (side) {
             const item = getSide(side.dataset.side);
             if (!item) return;
-            current = { item, catKey: null, depth: current.depth + 1 };
+            current = { item, catKey: null, key: estimateKey(item), depth: current.depth + 1 };
             history.replaceState({ menuDetail: current }, '');
             showOverlay(null);
             renderDetail(item, null, labels);
@@ -118,6 +121,9 @@ function renderDetail(item, catKey, t) {
         element('div', 'detail-price', item.price),
         element('p', 'detail-desc', item.desc)
     );
+
+    const add = createAddButton(item, { detail: true, key: current.key });
+    if (add) info.append(add);
 
     if (['cevapi', 'ostala', 'piletina', 'mijesano'].includes(catKey)) {
         const sideButton = element('button', 'side-rec-btn', t.sideRecBtn);

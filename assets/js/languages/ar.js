@@ -164,6 +164,9 @@ export const menu = {
 };
 
 export const labels = {
+    itemRemoved: "تمت إزالة {name}",
+    listCleared: "تم مسح القائمة",
+    undo: "تراجع",
     listTitle: "قائمتي",
     estimate: "المجموع التقديري",
     addItem: "أضف إلى القائمة",

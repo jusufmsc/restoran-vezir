@@ -164,6 +164,9 @@ export const menu = {
 };
 
 export const labels = {
+    itemRemoved: "{name} kaldırıldı",
+    listCleared: "Liste temizlendi",
+    undo: "Geri al",
     listTitle: "Listem",
     estimate: "Tahmini tutar",
     addItem: "Listeye ekle",

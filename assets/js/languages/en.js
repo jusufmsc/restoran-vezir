@@ -164,6 +164,9 @@ export const menu = {
 };
 
 export const labels = {
+    itemRemoved: "Removed {name}",
+    listCleared: "List cleared",
+    undo: "Undo",
     listTitle: "My list",
     estimate: "Estimate",
     addItem: "Add to list",

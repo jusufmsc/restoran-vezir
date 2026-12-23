@@ -151,6 +151,14 @@
         <button type="button" id="list-clear"></button>
     </dialog>
 
+    <div id="undo-layer" hidden>
+        <div class="undo-toast">
+            <span id="undo-message" role="status" aria-live="polite" aria-atomic="true"></span>
+            <button type="button" id="undo-action"></button>
+            <span class="undo-progress" aria-hidden="true"></span>
+        </div>
+    </div>
+
     <script type="module" src="./assets/js/main.js"></script>
 </body>
 </html>
