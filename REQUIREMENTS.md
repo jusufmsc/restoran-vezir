@@ -12,7 +12,7 @@ Use a modern browser with JavaScript, native ES modules and dynamic imports, nat
 
 The site requests Google Fonts and Google Analytics over HTTPS. The menu can run without either service. Icons are inline SVGs. Search analytics events contain result counts and a results flag, with no raw query text.
 
-Browser storage is optional. The language preference uses `localStorage`. The estimate list and intro flag use per-tab `sessionStorage`. Blocked storage leaves the menu usable in memory. Invalid saved quantities and unknown product IDs are discarded.
+Browser storage is optional. Language and currency preferences use `localStorage`. The estimate list and intro flag use per-tab `sessionStorage`. Blocked storage leaves the menu usable in memory. Invalid saved quantities and unknown product IDs are discarded.
 
 ## Optional developer tools
 

@@ -1,8 +1,8 @@
 const status = document.getElementById('announcements');
 
 // Native modal dialogs make all nodes outside the dialog inert.
-export function positionAnnouncements(listDialog) {
-    const host = listDialog.open ? listDialog : document.body;
+export function positionAnnouncements(dialog) {
+    const host = dialog?.open ? dialog : document.body;
     if (status.parentElement !== host) {
         status.textContent = '';
         host.append(status);

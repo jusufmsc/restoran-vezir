@@ -1,5 +1,5 @@
 import { announce } from './announce.js';
-import { formatPrice } from './data/price.js';
+import { setPrice } from './currency.js';
 import { loadEstimate, saveEstimate } from './estimate/storage.js';
 import { cancelFlights, flyToBasket, inFlightCount, squeezeButton } from './estimate/fly.js';
 import { dismissUndo, initUndoLayout, positionUndo, showUndo } from './estimate/undo.js';
@@ -20,7 +20,6 @@ const undoAction = document.getElementById('undo-action');
 const undoMessage = document.getElementById('undo-message');
 let catalog;
 let labels;
-let lang;
 let numbers;
 let closeList;
 
@@ -31,7 +30,6 @@ export function initList(onEmpty) {
 
 export function localizeList(code, menu, translations) {
     catalog = menu.byId;
-    lang = code;
     labels = translations;
     numbers = new Intl.NumberFormat(code);
     refreshUndoText();
@@ -45,8 +43,8 @@ function displayCount() {
 }
 
 function updateTotals() {
-    const formatted = formatPrice(estimate.totalFeninga, lang, labels);
-    barTotal.textContent = listTotal.textContent = formatted;
+    setPrice(barTotal, estimate.totalFeninga);
+    setPrice(listTotal, estimate.totalFeninga);
     bar.hidden = clearButton.disabled = !estimate.size;
     displayCount();
     positionUndo();
@@ -55,7 +53,10 @@ function updateTotals() {
 function announceChange(action, id) {
     const message = id ? action.replace('{name}', catalog.get(id).name) : action;
     const total = labels.listCount.replace('{count}', numbers.format(estimate.count));
-    const report = () => announce(message + '. ' + total);
+    const report = () => {
+        const amount = estimate.size ? '. ' + labels.estimate + ': ' + listTotal.textContent : '';
+        announce(message + '. ' + total + amount);
+    };
     // The last removal closes the modal. Wait until the live region is back in the page.
     if (!estimate.size && dialog.open) dialog.addEventListener('close', report, { once: true });
     else report();
@@ -151,7 +152,7 @@ function updateRow(id) {
     const row = rows.get(id) ?? appendLine(id);
     const qty = estimate.quantity(id);
     row.quantity.textContent = numbers.format(qty);
-    row.subtotal.textContent = formatPrice(catalog.get(id).priceFeninga * qty, lang, labels);
+    setPrice(row.subtotal, catalog.get(id).priceFeninga * qty);
 }
 
 function rebuildLines() {

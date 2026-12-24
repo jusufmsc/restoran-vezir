@@ -1,7 +1,7 @@
 import { setPhoto } from './photo.js';
 import { createSearchIndex } from './search.js';
 import { categories } from './data/catalog.js';
-import { formatPrice } from './data/price.js';
+import { setPrice } from './currency.js';
 import { createAddButton } from './estimate.js';
 
 const title = document.getElementById('active-category-name');
@@ -13,13 +13,13 @@ const openGroups = new Set(Object.values(categories).map(keys => keys[0]));
 export const searchIndex = createSearchIndex();
 let lastRender;
 
-function appendItem(parent, item, { code, labels }, open, categoryName) {
+function appendItem(parent, item, { labels }, open, categoryName) {
     const row = document.createElement(item.desc ? 'button' : 'div');
     row.className = 'menu-item';
     row.innerHTML = '<span class="item-left"><span class="item-name"></span></span><span class="price"></span>';
     const left = row.firstElementChild;
     left.querySelector('.item-name').textContent = item.name;
-    row.querySelector('.price').textContent = formatPrice(item.priceFeninga, code, labels);
+    setPrice(row.querySelector('.price'), item.priceFeninga);
     if (item.img) {
         const photo = document.createElement('img');
         photo.className = 'item-thumbnail';

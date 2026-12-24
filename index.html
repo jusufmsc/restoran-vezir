@@ -99,23 +99,26 @@
         <h2 class="section-title" id="cat-title">Meni</h2>
         <div class="menu-wrapper">
             <div class="menu-toolbar">
-                <div class="search-box" role="search">
-                    <button type="button" id="search-toggle" aria-label="Otvori pretragu" aria-expanded="false" aria-controls="menu-search">
-                        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <circle cx="10" cy="10" r="7"/>
-                            <path d="m15 15 6 6"/>
-                        </svg>
-                    </button>
-                    <input type="text" id="menu-search" maxlength="80" enterkeyhint="search" autocomplete="off" placeholder="Pretraži jelo ili piće..." disabled>
-                    <button type="button" id="clear-search" aria-label="Zatvori pretragu" disabled>&times;</button>
-                </div>
-                <nav class="categories-nav">
-                    <div class="category-track">
-                        <span class="category-pill hover-pill" aria-hidden="true"></span>
-                        <span class="category-pill active-pill" aria-hidden="true"></span>
+                <div class="menu-navigation">
+                    <div class="search-box" role="search">
+                        <button type="button" id="search-toggle" aria-label="Otvori pretragu" aria-expanded="false" aria-controls="menu-search">
+                            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <circle cx="10" cy="10" r="7"/>
+                                <path d="m15 15 6 6"/>
+                            </svg>
+                        </button>
+                        <input type="text" id="menu-search" maxlength="80" enterkeyhint="search" autocomplete="off" placeholder="Pretraži jelo ili piće..." disabled>
+                        <button type="button" id="clear-search" aria-label="Zatvori pretragu" disabled>&times;</button>
                     </div>
-                </nav>
+                    <nav class="categories-nav">
+                        <div class="category-track">
+                            <span class="category-pill hover-pill" aria-hidden="true"></span>
+                            <span class="category-pill active-pill" aria-hidden="true"></span>
+                        </div>
+                    </nav>
+                </div>
+                <div class="currency-switch" role="group"></div>
             </div>
 
             <!-- Prikaz Jela -->
@@ -138,6 +141,10 @@
             <button type="button" class="close-modal" aria-label="Zatvori" autofocus>&times;</button>
             <h2 id="modal-title">Najčešće naručivano uz ovo</h2>
             <p id="modal-sub">Kliknite na dodatak za više detalja:</p>
+            <div class="currency-row">
+                <span class="currency-caption"></span>
+                <div class="currency-switch" role="group"></div>
+            </div>
             <div class="side-options"></div>
         </div>
     </dialog>
@@ -219,9 +226,15 @@
         <span><span class="estimate-label"></span> <bdi id="bar-total"></bdi></span>
     </button>
 
-    <dialog id="list-modal" class="modal-card" aria-labelledby="list-title">
+    <dialog id="list-modal" class="modal-card" aria-labelledby="list-title" aria-describedby="list-reminder">
         <h2 id="list-title"></h2>
         <button id="list-close" type="button" class="close-modal" autofocus>&times;</button>
+        <p id="list-reminder"></p>
+        <div class="currency-row">
+            <span class="currency-caption"></span>
+            <div class="currency-switch" role="group"></div>
+        </div>
+        <p id="exchange-note" hidden><bdi dir="ltr"></bdi> · <span></span></p>
         <div id="list-lines"></div>
         <p class="list-summary">
             <span class="estimate-label"></span> <bdi id="list-total"></bdi>

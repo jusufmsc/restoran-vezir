@@ -1,3 +1,4 @@
+import { localizeCurrency } from './currency.js';
 import { localizeGallery } from './gallery.js';
 import { localizeList } from './estimate.js';
 
@@ -18,6 +19,8 @@ export function localize({ code, menu, labels: t }) {
     document.querySelectorAll('.estimate-label').forEach(label => {
         label.textContent = t.estimate;
     });
+    document.getElementById('list-reminder').textContent = t.estimateReminder;
+    localizeCurrency(code, t);
     localizeList(code, menu, t);
     localizeGallery(menu, t);
     const search = document.getElementById('menu-search');

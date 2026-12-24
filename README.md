@@ -9,7 +9,7 @@ I built this online restaurant menu independently as a solo project to practice 
 - Browse 81 entries in Bosnian, English, Turkish or Arabic. Arabic uses right-to-left layout. The same search stays active when you change languages.
 - Search dish names, descriptions, categories, subcategories and selected synonyms across the available translations.
 - Open details, view recommended sides and enlarge photos. If a dish has no usable photo, its detail view shows the restaurant logo without a zoom button.
-- Add items to **My list**, adjust quantities and see an estimated total in KM. The list stays in the browser and does not submit an order. Undo is available for eight seconds after removing a row or clearing the list. Hovering or focusing the toast pauses the timer.
+- Add items to **My list**, adjust quantities and see an estimated total in KM or euros. The list stays in the browser and does not submit an order. Undo is available for eight seconds after removing a row or clearing the list. Hovering or focusing the toast pauses the timer.
 - Check opening status in Sarajevo time and browse the gallery. The displayed Google rating is a snapshot. Follow the Maps link for the current rating.
 
 ## How it works
@@ -21,11 +21,12 @@ GitHub Pages serves the static HTML, CSS and vanilla JavaScript directly. There 
 | `index.html` | Page structure, metadata, inline SVG icons, hero startup, no-JavaScript contact details and module error recovery |
 | `assets/css/theme.css`, `style.css` | Design variables, responsive layout, focus indicators and reduced motion |
 | `assets/js/main.js` | First render, language changes, search events and optional enhancements |
-| `assets/js/data/` | `catalog.js` defines ordered categories, stable IDs, integer prices in feninga, images and side IDs. `menu-builder.js` joins translations, `price.js` formats KM and `images.js` lists generated sizes. |
+| `assets/js/data/` | `catalog.js` defines ordered categories, stable IDs, integer prices in feninga, images and side IDs. `menu-builder.js` joins translations, `price.js` converts and formats display amounts and `images.js` lists generated sizes. |
 | `assets/js/languages/` and `localize.js` | Bosnian (`bs`), English (`en`), Turkish (`tr`) and Arabic (`ar`) item text, UI labels, preferences and text direction |
 | `assets/js/menu.js`, `categories.js`, `search.js` | Menu rows, accordion state, sticky navigation and the normalized multilingual search index |
 | `assets/js/details.js`, `gallery.js` | Dish navigation, browser history, native `<dialog>` windows, focus restoration, scroll locking and gallery playback |
 | `assets/js/estimate.js` and `assets/js/estimate/` | List controls and totals, quantity and snapshot logic in `state.js`, optional persistence in `storage.js`, animations in `fly.js` and the Undo timer in `undo.js` |
+| `assets/js/currency.js` | Keeps the menu, recommendations and list in the same display currency. The list adds up feninga first, then converts the total at the configured rate in `data/price.js` (193 feninga per euro). |
 | `assets/js/announce.js` | Live announcements for search and list changes, including inside the list dialog |
 | `assets/js/status.js` | Daily schedule, weekday overrides and closing-soon threshold for `Europe/Sarajevo` |
 | `assets/js/photo.js`, `assets/images/responsive/` | Responsive WebP selection for thumbnails, gallery, details and zoom |
@@ -35,7 +36,7 @@ The browser renders Bosnian first while the intro runs independently. Other tran
 
 ## Browser storage and motion
 
-Storage is optional. `localStorage` remembers the selected language under `vezir.language`. The tab uses `sessionStorage` for the list (`vezir.estimate`, product IDs and quantities) and the intro flag (`vezir.heroSeen`). When storage is blocked, the menu and list still work in memory. Changes may be lost on reload and the intro may replay.
+Storage is optional. `localStorage` remembers the selected language (`vezir.language`) and display currency (`vezir.currency`, default KM). The tab uses `sessionStorage` for the list (`vezir.estimate`, product IDs and quantities) and the intro flag (`vezir.heroSeen`). When storage is blocked, the menu and list still work in memory. Changes may be lost on reload and the intro may replay.
 
 Use [the replay link](https://jusufmsc.github.io/restoran-vezir/?replay=1) or append `?replay=1` to the local page URL to preview the intro again at the top of the page. Reduced motion and direct section links skip it. Guests can pause the moving gallery independently.
 

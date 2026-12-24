@@ -1,7 +1,7 @@
 import { setPhoto } from './photo.js';
 import { images } from './data/images.js';
 import { positionAnnouncements } from './announce.js';
-import { formatPrice } from './data/price.js';
+import { setPrice } from './currency.js';
 import { createAddButton, initList } from './estimate.js';
 import { positionUndo } from './estimate/undo.js';
 import { cancelFlights } from './estimate/fly.js';
@@ -48,8 +48,11 @@ function renderRecommendations(id) {
         button.type = 'button';
         button.dataset.side = sideId;
         button.addEventListener('click', () => showDetail(sideId, true));
-        button.setAttribute('aria-label', side.name);
-        button.textContent = [sideIcons[sideId], side.name].filter(Boolean).join(' ');
+        const icon = element('span', 'side-icon', sideIcons[sideId]);
+        icon.setAttribute('aria-hidden', 'true');
+        const price = element('bdi', 'side-price');
+        setPrice(price, side.priceFeninga);
+        button.append(icon, element('span', '', side.name), price);
         options.append(button);
     }
 }
@@ -98,13 +101,13 @@ function showOverlay(overlay, trigger) {
     syncScrollLocks(next);
 
     if (next.has(listDialog)) openDialog(listDialog, listBar);
-    positionAnnouncements(listDialog);
     positionUndo();
     if (next.has(modal)) {
         renderRecommendations(current.itemId);
         modal.querySelector('.modal-card').scrollTop = 0;
         openDialog(modal, document.querySelector('.side-rec-btn'));
     }
+    positionAnnouncements(modal.open ? modal : listDialog);
     if (galleryOpen) openDialog(gallery, trigger || document.getElementById('gallery-all'));
     if (zooming) {
         const source = galleryZoom
@@ -241,11 +244,16 @@ export function bindModals(readLanguage, returnToList) {
         const hadOverlay = scrollLocks.size > 0;
         showOverlay(current?.view);
         if (hadOverlay && !scrollLocks.size && previous?.itemId === current?.itemId) {
-            // History can restore an older scroll offset after popstate has finished.
+            // Fragment history can reset both scroll and focus after popstate.
             const destination = current;
             const position = savedScroll;
+            const returnTarget = document.activeElement;
             requestAnimationFrame(() => {
-                if (current === destination && !scrollLocks.size) window.scrollTo(position);
+                if (current !== destination || scrollLocks.size) return;
+                if (document.activeElement === document.body && returnTarget?.isConnected) {
+                    returnTarget.focus({ preventScroll: true });
+                }
+                window.scrollTo(position);
             });
         }
     }
@@ -291,7 +299,7 @@ function detailPhoto(item, labels) {
 }
 
 function renderDetail(id, entering = true) {
-    const { code, menu, labels: t } = getLanguage();
+    const { menu, labels: t } = getLanguage();
     const item = menu.byId.get(id);
     const container = document.getElementById('items-container');
     const heading = document.getElementById('active-category-name');
@@ -304,9 +312,11 @@ function renderDetail(id, entering = true) {
     const info = element('div', 'detail-info');
     const title = element('h3', '', item.name);
     title.tabIndex = -1;
+    const price = element('div', 'detail-price');
+    setPrice(price, item.priceFeninga);
     info.append(
         title,
-        element('div', 'detail-price', formatPrice(item.priceFeninga, code, t)),
+        price,
         element('p', 'detail-desc', item.desc)
     );
 
