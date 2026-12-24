@@ -115,6 +115,14 @@ export const labels = {
     pageTitle: "Restoran Vezir - Menu",
     country: "Bosnia and Herzegovina",
     free: "Free",
+    galleryPause: "Pause gallery scrolling",
+    galleryPlay: "Resume gallery scrolling",
+    logoAlt: "Restoran Vezir logo",
+    itemAdded: "Added {name} to your list",
+    quantityDecreased: "Decreased quantity of {name}",
+    listCount: "Total items on your list: {count}",
+    listRestored: "Change undone",
+    searchCount: "Results for “{query}”: {count}",
     galleryTitle: "From our kitchen",
     galleryAll: "View all",
     galleryModal: "Food gallery",
@@ -144,5 +152,5 @@ export const labels = {
     overall: "Overall rating:", googleBtn: "Leave a review on Google",
     aboutTitle: "About Us", aboutText: "Restaurant Vezir - Where tradition meets quality. Premium grilled specialties made from 100% Halal meat.",
     contactTitle: "Contact & Location", socialTitle: "Follow Us",
-    zoomHint: "🔍 Enlarge", zoomTitle: "Click to enlarge"
+    zoomHint: "🔍 Enlarge", zoomTitle: "Enlarge photo of {name}"
 };

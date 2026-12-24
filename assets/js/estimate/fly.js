@@ -82,7 +82,11 @@ export function cancelFlights(id, amount = Infinity) {
 }
 
 motion.addEventListener?.('change', () => {
-    if (motion.matches) cancelFlights();
+    if (!motion.matches) return;
+    cancelFlights();
+    for (const target of [icon, badge, ...document.querySelectorAll('.squeeze')]) {
+        target.getAnimations?.().forEach(animation => animation.cancel());
+    }
 });
 window.addEventListener('pagehide', () => cancelFlights());
 

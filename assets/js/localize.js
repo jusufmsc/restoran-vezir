@@ -21,8 +21,10 @@ export function localize({ code, menu, labels: t }) {
     search.placeholder = t.placeholder.replace(/^🔍\s*/, '');
     search.setAttribute('aria-label', search.placeholder);
     document.getElementById('clear-search').setAttribute('aria-label', t.closeSearch);
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lang === code);
+    document.querySelectorAll('[data-lang]').forEach(btn => {
+        const selected = btn.dataset.lang === code;
+        btn.classList.toggle('active', selected);
+        btn.setAttribute('aria-pressed', String(selected));
     });
 
     document.getElementById('hero-subtitle').innerText = t.heroSub;

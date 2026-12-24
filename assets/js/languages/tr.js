@@ -115,6 +115,14 @@ export const labels = {
     pageTitle: "Restoran Vezir - Menü",
     country: "Bosna-Hersek",
     free: "Ücretsiz",
+    galleryPause: "Galerinin kaymasını duraklat",
+    galleryPlay: "Galerinin kaymasını sürdür",
+    logoAlt: "Restoran Vezir logosu",
+    itemAdded: "{name} listeye eklendi",
+    quantityDecreased: "{name} miktarı azaltıldı",
+    listCount: "Listedeki toplam ürün sayısı: {count}",
+    listRestored: "Değişiklik geri alındı",
+    searchCount: "“{query}” için sonuç sayısı: {count}",
     galleryTitle: "Mutfağımızdan",
     galleryAll: "Tümünü gör",
     galleryModal: "Yemek galerisi",
@@ -144,5 +152,5 @@ export const labels = {
     overall: "Genel Puan:", googleBtn: "Google'da Değerlendirin",
     aboutTitle: "Hakkımızda", aboutText: "Restoran Vezir - Geleneğin kaliteyle buluştuğu yer. %100 Helal ızgara lezzetleri.",
     contactTitle: "İletişim & Konum", socialTitle: "Bizi Takip Edin",
-    zoomHint: "🔍 Büyüt", zoomTitle: "Büyütmek için tıklayın"
+    zoomHint: "🔍 Büyüt", zoomTitle: "{name} fotoğrafını büyüt"
 };

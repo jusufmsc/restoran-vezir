@@ -1,3 +1,4 @@
+import { announce } from './announce.js';
 import { formatPrice } from './data/price.js';
 import { loadEstimate, saveEstimate } from './estimate/storage.js';
 import { cancelFlights, flyToBasket, inFlightCount, squeezeButton } from './estimate/fly.js';
@@ -51,17 +52,36 @@ function updateTotals() {
     positionUndo();
 }
 
+function announceChange(action, id) {
+    const message = id ? action.replace('{name}', catalog.get(id).name) : action;
+    const total = labels.listCount.replace('{count}', numbers.format(estimate.count));
+    const report = () => announce(message + '. ' + total);
+    // The last removal closes the modal. Wait until the live region is back in the page.
+    if (!estimate.size && dialog.open) dialog.addEventListener('close', report, { once: true });
+    else report();
+}
+
 function addToList(id, button) {
     if (!estimate.add(id)) return;
     updateRow(id);
     saveEstimate(estimate);
     updateTotals();
+    announceChange(labels.itemAdded, id);
     flyToBasket(id, button, dialog.open ? dialog : document.body,
         DEFER_BADGE_UNTIL_LAND ? displayCount : null);
     if (DEFER_BADGE_UNTIL_LAND) displayCount();
 }
 
-function decrease(id, removeAll = false) {
+function closeEmptyList(event) {
+    if (estimate.size || !dialog.open) return;
+    // The list opener disappears when empty. Keyboard users can undo immediately.
+    if (event.detail === 0) {
+        dialog.addEventListener('close', () => undoAction.focus({ preventScroll: true }), { once: true });
+    }
+    closeList();
+}
+
+function decrease(id, event, removeAll = false) {
     const qty = estimate.quantity(id);
     if (!qty) return;
     const remove = removeAll || qty === 1;
@@ -78,8 +98,9 @@ function decrease(id, removeAll = false) {
     }
     saveEstimate(estimate);
     updateTotals();
+    announceChange(remove ? labels.itemRemoved : labels.quantityDecreased, id);
     if (remove) offerUndo();
-    if (!estimate.size && dialog.open) closeList();
+    closeEmptyList(event);
 }
 
 function control(symbol, label, action) {
@@ -114,11 +135,11 @@ function appendLine(id) {
     const controls = document.createElement('div');
     controls.className = 'list-controls';
     controls.append(
-        control('−', labels.decrease + ' · ' + name, () => decrease(id)),
+        control('−', labels.decrease + ' · ' + name, event => decrease(id, event)),
         quantity,
         squeezeButton(control('+', labels.increase + ' · ' + name, event => addToList(id, event.currentTarget)))
     );
-    const remove = control(labels.removeItem, labels.removeItem + ' · ' + name, () => decrease(id, true));
+    const remove = control(labels.removeItem, labels.removeItem + ' · ' + name, event => decrease(id, event, true));
     line.append(title, subtotal, controls, remove);
     lines.append(line);
     const row = { line, quantity, subtotal };
@@ -154,7 +175,7 @@ function offerUndo() {
     positionUndo();
 }
 
-clearButton.addEventListener('click', () => {
+clearButton.addEventListener('click', event => {
     if (!estimate.size || clearButton.disabled) return;
     clearButton.disabled = true;
     cancelFlights();
@@ -164,7 +185,8 @@ clearButton.addEventListener('click', () => {
     lines.replaceChildren();
     updateTotals();
     offerUndo();
-    if (dialog.open) closeList();
+    announceChange(labels.listCleared);
+    closeEmptyList(event);
 });
 
 undoAction.addEventListener('click', () => {
@@ -182,5 +204,6 @@ undoAction.addEventListener('click', () => {
         if (lines.children[index] !== row) lines.insertBefore(row, lines.children[index]);
     }
     updateTotals();
-    if (dialog.open) closeButton.focus();
+    announceChange(labels.listRestored);
+    (dialog.open ? closeButton : bar).focus({ preventScroll: true });
 });

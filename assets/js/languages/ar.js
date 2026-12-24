@@ -115,6 +115,14 @@ export const labels = {
     pageTitle: "Restoran Vezir - قائمة الطعام",
     country: "البوسنة والهرسك",
     free: "مجاناً",
+    galleryPause: "إيقاف تمرير المعرض مؤقتًا",
+    galleryPlay: "استئناف تمرير المعرض",
+    logoAlt: "شعار مطعم فيزير",
+    itemAdded: "تمت إضافة {name} إلى قائمتك",
+    quantityDecreased: "تم تقليل كمية {name}",
+    listCount: "إجمالي عدد العناصر في قائمتك: {count}",
+    listRestored: "تم التراجع عن التغيير",
+    searchCount: "عدد نتائج البحث عن «{query}»: {count}",
     galleryTitle: "من مطبخنا",
     galleryAll: "عرض الكل",
     galleryModal: "معرض الأطباق",
@@ -144,5 +152,5 @@ export const labels = {
     overall: "التقييم العام:", googleBtn: "تقييم على Google",
     aboutTitle: "من نحن", aboutText: "مطعم الوزير - أشهى المشاوي والوجبات التقليدية من لحم حلال 100%.",
     contactTitle: "التواصل والموقع", socialTitle: "تابعنا",
-    zoomHint: "🔍 تكبير", zoomTitle: "انقر للتكبير"
+    zoomHint: "🔍 تكبير", zoomTitle: "تكبير صورة {name}"
 };

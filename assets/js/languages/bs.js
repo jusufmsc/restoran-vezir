@@ -115,6 +115,14 @@ export const labels = {
     pageTitle: "Restoran Vezir - Meni",
     country: "Bosna i Hercegovina",
     free: "Gratis",
+    galleryPause: "Pauziraj pomicanje galerije",
+    galleryPlay: "Pokreni pomicanje galerije",
+    logoAlt: "Logotip restorana Vezir",
+    itemAdded: "Dodano na listu: {name}",
+    quantityDecreased: "Količina smanjena: {name}",
+    listCount: "Ukupna količina na listi: {count}",
+    listRestored: "Promjena poništena",
+    searchCount: "Broj rezultata za „{query}“: {count}",
     galleryTitle: "Iz naše kuhinje",
     galleryAll: "Pogledaj sve",
     galleryModal: "Galerija jela",
@@ -144,5 +152,5 @@ export const labels = {
     overall: "Sveukupni rejting:", googleBtn: "Ostavi ocjenu na Google-u",
     aboutTitle: "O Nama", aboutText: "Restoran Vezir - Mjesto gdje tradicija susreće kvalitet. Vrhunski roštiljski i tradicionalni specijaliteti od halal mesa.",
     contactTitle: "Kontakt & Lokacija", socialTitle: "Pratite Nas",
-    zoomHint: "🔍 Povećaj", zoomTitle: "Klikni za povećanje"
+    zoomHint: "🔍 Povećaj", zoomTitle: "Povećaj fotografiju jela {name}"
 };

@@ -35,6 +35,7 @@ function appendItem(parent, item, { code, labels }, open, categoryName) {
     }
     if (item.desc) {
         row.type = 'button';
+        row.id = 'dish-' + item.id;
         row.addEventListener('click', open);
         const hint = document.createElement('span');
         hint.className = 'learn-more-link';
@@ -51,10 +52,14 @@ function appendItem(parent, item, { code, labels }, open, categoryName) {
 function appendAccordion(section, name, key) {
     const button = document.createElement('button');
     button.className = 'accordion-btn';
-    button.innerHTML = '<span></span><span>▼</span>';
+    button.type = 'button';
+    button.id = 'accordion-' + key;
+    button.innerHTML = '<span></span><span aria-hidden="true">▼</span>';
     button.firstElementChild.textContent = name;
     const content = document.createElement('div');
     content.className = 'accordion-content';
+    content.id = 'panel-' + key;
+    button.setAttribute('aria-controls', content.id);
     function setExpanded(value) {
         content.hidden = !value;
         button.lastElementChild.textContent = value ? '▲' : '▼';

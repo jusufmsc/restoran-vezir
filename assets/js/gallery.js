@@ -5,13 +5,28 @@ const SECONDS_PER_CARD = 4;
 
 const section = document.getElementById('gallery');
 const track = section.querySelector('.gallery-track');
+const strip = section.querySelector('.gallery-window');
+const toggle = document.getElementById('gallery-motion');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const grid = document.querySelector('.gallery-grid');
 const photos = new Map();
 let names;
 let labels;
+let paused = false;
+
+function updateMotion() {
+    toggle.hidden = reduced.matches;
+    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.firstElementChild.textContent = paused ? '▶' : 'Ⅱ';
+    toggle.title = paused ? labels.galleryPlay : labels.galleryPause;
+    toggle.setAttribute('aria-label', toggle.title);
+    track.classList.toggle('paused', paused);
+}
 
 export function localizeGallery(menu, translations) {
     labels = translations;
+    updateMotion();
+    strip.setAttribute('aria-label', labels.galleryOpen);
     names = new Map();
     for (const groups of Object.values(menu.items)) {
         for (const group of groups) {
@@ -29,33 +44,32 @@ export function localizeGallery(menu, translations) {
     else document.querySelectorAll('.gallery-card').forEach(labelCard);
 }
 
-function labelCard(button) {
-    const photo = photos.get(button.dataset.src);
+function labelCard(tile) {
+    const photo = photos.get(tile.dataset.src);
     const alt = names.get(photo.src) || photo.alt || photo.name || labels.galleryTitle;
-    // Only the moving strip uses physical LTR coordinates.
-    button.dir = document.documentElement.dir;
-    button.firstElementChild.alt = alt;
-    const action = button.closest('.gallery-grid') ? labels.galleryZoom : labels.galleryOpen;
-    button.setAttribute('aria-label', action + ' · ' + alt);
+    tile.dir = document.documentElement.dir;
+    tile.firstElementChild.alt = alt;
+    if (tile.matches('button')) tile.setAttribute('aria-label', labels.galleryZoom + ' · ' + alt);
 }
 
-function card(src, duplicate = false) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'gallery-card';
-    button.dataset.src = src;
-    if (duplicate) {
-        button.setAttribute('aria-hidden', 'true');
-        button.tabIndex = -1;
+function card(src, interactive) {
+    const tile = document.createElement(interactive ? 'button' : 'span');
+    if (interactive) {
+        tile.type = 'button';
+        tile.setAttribute('aria-haspopup', 'dialog');
+        tile.setAttribute('aria-controls', 'image-lightbox');
+        tile.addEventListener('click', () => zoomGalleryPhoto(tile));
     }
+    tile.className = 'gallery-card';
+    tile.dataset.src = src;
     const image = document.createElement('img');
     image.width = 320;
     image.height = 240;
     image.loading = 'lazy';
     image.decoding = 'async';
     image.src = src;
-    button.append(image);
-    return button;
+    tile.append(image);
+    return tile;
 }
 
 function renderGallery() {
@@ -63,22 +77,22 @@ function renderGallery() {
     grid.replaceChildren();
     track.replaceChildren();
     if (!photos.size) return;
-    const group = document.createElement('div');
+    // Every preview opens the same gallery. Use one tab stop for the entire strip.
+    const group = document.createElement('span');
     group.className = 'gallery-group';
     // At least eight 140px cards per half cover the 1000px viewport even with one photo.
     const repetitions = Math.ceil(MIN_CARDS_PER_GROUP / photos.size);
     for (let i = 0; i < repetitions; i++) {
         for (const src of photos.keys()) {
-            group.append(card(src, i > 0));
-            if (!i) grid.append(card(src));
+            const preview = card(src, false);
+            if (i) preview.setAttribute('aria-hidden', 'true');
+            group.append(preview);
+            if (!i) grid.append(card(src, true));
         }
     }
     const copy = group.cloneNode(true);
     copy.setAttribute('aria-hidden', 'true');
-    copy.querySelectorAll('button').forEach(button => {
-        button.tabIndex = -1;
-        button.setAttribute('aria-hidden', 'true');
-    });
+    copy.inert = true;
     track.style.animationDuration = group.childElementCount * SECONDS_PER_CARD + 's';
     track.append(group, copy);
     document.querySelectorAll('.gallery-card').forEach(labelCard);
@@ -92,13 +106,14 @@ function removeBrokenPhoto(event) {
 export async function initGallery() {
     section.addEventListener('error', removeBrokenPhoto, true);
     grid.addEventListener('error', removeBrokenPhoto, true);
-    section.addEventListener('click', event => {
-        if (event.target.closest('button')) openGallery();
+    toggle.addEventListener('click', () => {
+        paused = !paused;
+        updateMotion();
     });
-    grid.addEventListener('click', event => {
-        const button = event.target.closest('.gallery-card');
-        if (button) zoomGalleryPhoto(button);
-    });
+    reduced.addEventListener?.('change', updateMotion);
+    for (const trigger of [strip, document.getElementById('gallery-all')]) {
+        trigger.addEventListener('click', () => openGallery(trigger));
+    }
 
     try {
         const response = await fetch('./assets/data/gallery.json');

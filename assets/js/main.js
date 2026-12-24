@@ -1,3 +1,4 @@
+import { announce } from './announce.js';
 import { initGallery } from './gallery.js';
 import { activeCategory, initCategories } from './categories.js';
 import { defaultLanguage, loadLanguage, preferredLanguage, rememberLanguage } from './languages/index.js';
@@ -30,11 +31,19 @@ function cancelSearch() {
 
 function render() {
     cancelSearch();
-    return renderMenu(language, activeCategory(), search.value, item => {
+    const count = renderMenu(language, activeCategory(), search.value, item => {
         cancelSearch();
         window.gtag?.('event', 'detalji_jela', { naziv_jela: item.name, kategorija: item.category });
         showDetail(item.id);
     });
+    const query = search.value.trim();
+    if (query) {
+        const { labels, code } = language;
+        announce(count
+            ? labels.searchCount.replace('{count}', count.toLocaleString(code)).replace('{query}', () => query)
+            : labels.empty + ' “' + query + '”');
+    }
+    return count;
 }
 
 async function changeLanguage(code, save = false) {
@@ -57,6 +66,7 @@ async function changeLanguage(code, save = false) {
         rememberLanguage(code);
         window.gtag?.('event', 'promjena_jezika', { odabrani_jezik: code });
     }
+    announce('');
     localize(language);
     cancelSearch();
     if (!refreshDetail()) render();
@@ -85,6 +95,7 @@ initCategories((category, scrollToCategory) => {
 function applySearch() {
     resetDetails();
     const count = render();
+    if (!search.value.trim()) announce('');
     // A deep scroll position can otherwise leave the first matches above the viewport.
     document.querySelector('.menu-display').scrollIntoView({ block: 'start', behavior: 'instant' });
     if (!search.value.trim()) return;

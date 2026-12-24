@@ -16,6 +16,28 @@
     min-block-size: var(--tap-size);
 }
 
+.sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* White inner edge on dark surfaces, burgundy outer edge on light surfaces. */
+html :focus-visible {
+    outline: 3px solid var(--burgundy);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--white);
+}
+
+:where(.menu-line, .detail-view, .accordion-content) :focus,
+.accordion-btn:focus {
+    scroll-margin-block-start: calc(var(--top-bar-h) + var(--categories-h) + 12px);
+    scroll-margin-block-end: 76px;
+}
+
 /* Osnovna pozadina i boje */
 body {
     background-color: var(--page);
@@ -240,8 +262,8 @@ body {
     transition: transform 0.2s ease;
 }
 
-.scroll-btn:active {
-    transform: scale(0.96);
+@media (prefers-reduced-motion: no-preference) {
+    .scroll-btn:active { transform: scale(0.96); }
 }
 
 /* Main Meni Layout */
@@ -310,7 +332,6 @@ body {
 }
 
 .cat-btn.active { color: var(--white); }
-.cat-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 
 .category-pill {
     position: absolute;
@@ -339,10 +360,6 @@ body {
         transition-duration: 320ms, 320ms, 160ms;
     }
     .hover-pill.visible { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .category-pill { transition: none; }
 }
 
 .menu-display, .menu-category {
@@ -514,6 +531,12 @@ button.menu-item:active { background: var(--side-hover); }
 .detail-image-box {
     width: 180px;
     text-align: center;
+}
+
+button.detail-image-box {
+    background: transparent;
+    border: 0;
+    font: inherit;
     cursor: pointer;
 }
 
@@ -529,14 +552,24 @@ button.menu-item:active { background: var(--side-hover); }
 
 /* Modal Preporuke */
 .modal-overlay {
-    display: none;
     position: fixed;
     inset: 0;
-    background: var(--modal-backdrop);
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    border: 0;
+    color: var(--ink);
+    background: transparent;
+}
+
+.modal-overlay[open] {
+    display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000;
 }
+
+dialog::backdrop { background: var(--modal-backdrop); }
 
 .modal-card {
     background: var(--white);
@@ -614,6 +647,7 @@ button.menu-item:active { background: var(--side-hover); }
 
 .gallery-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
@@ -624,8 +658,14 @@ button.menu-item:active { background: var(--side-hover); }
     font-size: clamp(1.05rem, 3vw, 1.45rem);
 }
 
-#gallery-all {
-    flex: none;
+.gallery-actions {
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#gallery-all, #gallery-motion {
     padding: 10px 14px;
     border: 1px solid var(--gold);
     border-radius: 24px;
@@ -635,9 +675,21 @@ button.menu-item:active { background: var(--side-hover); }
     cursor: pointer;
 }
 
+#gallery-motion {
+    padding: 0;
+    inline-size: var(--tap-size);
+    font-size: 1rem;
+}
+
 .gallery-window {
+    display: block;
+    inline-size: 100%;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
     overflow: hidden;
-    /* The window is LTR for the -50% loop. Cards use the active UI direction. */
+    /* Align the oversized LTR track with the start of the -50% loop. */
+    direction: ltr;
     padding-block: 14px 6px;
 }
 
@@ -678,7 +730,17 @@ button.menu-item:active { background: var(--side-hover); }
 }
 
 .gallery-group .gallery-card { width: clamp(140px, 22vw, 210px); }
-.gallery-card:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.gallery-card:focus-visible {
+    outline-offset: 0;
+}
+.gallery-card:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--white);
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 3px var(--burgundy);
+}
 
 @media (hover: hover) and (pointer: fine) {
     .gallery-window:hover .gallery-track { animation-play-state: paused; }
@@ -686,13 +748,11 @@ button.menu-item:active { background: var(--side-hover); }
     .gallery-card:hover { transform: translateY(-3px); border-color: var(--gold); }
 }
 
-.gallery-window:has(:focus-visible) { overflow-x: auto; }
-.gallery-window:has(:focus-visible) .gallery-track { animation-name: none; }
-.gallery-window:has(:focus-visible) [aria-hidden] { display: none; }
+.gallery-window:focus-visible .gallery-track,
+.gallery-track.paused { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
     .gallery-window { overflow-x: auto; }
-    .gallery-track { animation-name: none; }
     .gallery-track [aria-hidden] { display: none; }
     .gallery-card:hover { transform: none; }
 }
@@ -730,8 +790,6 @@ html.overlay-open {
     .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 }
 
-#image-lightbox { z-index: 1050; }
-
 /* Rejting i footer */
 .rating-section {
     background: var(--white);
@@ -744,7 +802,7 @@ html.overlay-open {
     box-shadow: 0 4px 15px var(--card-shadow);
 }
 
-.stars { font-size: 1.2rem; margin: 10px 0; color: var(--gold); }
+.stars { font-size: 1.2rem; margin: 10px 0; color: var(--details-link); }
 
 .google-btn {
     display: inline-flex;
@@ -842,8 +900,11 @@ html.overlay-open {
     border: none;
     background: transparent;
     color: var(--ink);
-    outline: none;
+    outline-offset: -3px;
 }
+
+#menu-search::placeholder { color: var(--muted-text); opacity: 1; }
+#menu-search:focus-visible { padding-inline: 5px; }
 
 #menu-search, #clear-search {
     opacity: 0;
@@ -877,10 +938,6 @@ html.overlay-open {
 
 .phone-link { display: inline-flex; align-items: center; color: var(--footer-text); text-decoration: none; }
 
-@media (prefers-reduced-motion: reduce) {
-    .menu-toolbar .search-box, .menu-toolbar .search-box + .categories-nav,
-    .menu-toolbar #menu-search, .menu-toolbar #clear-search { transition: none; }
-}
 .item-left small { color: var(--category-caption); font-size: 11px; text-transform: uppercase; }
 #active-category-name, .no-results { overflow-wrap: anywhere; }
 .no-results { text-align: center; color: var(--muted-text); padding: 20px; }
@@ -975,7 +1032,6 @@ html.overlay-open {
 }
 
 #list-bar bdi { color: var(--gold-highlight); white-space: nowrap; }
-#list-modal::backdrop { background: var(--modal-backdrop); }
 #list-modal {
     position: fixed;
     margin: auto;
@@ -1085,4 +1141,19 @@ html.overlay-open {
     .item-left, .price { grid-column: 2; }
     .price { font-size: 1rem; }
     .item-left:first-child, .item-left:first-child + .price { grid-column: 1 / -1; }
+}
+
+/* Keep the indicator inside controls clipped by sticky bars and toast edges. */
+#list-bar:focus-visible, #undo-action:focus-visible {
+    outline-color: var(--white);
+    outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+    .undo-progress { display: none; }
 }

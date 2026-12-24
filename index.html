@@ -54,6 +54,7 @@
     </script>
 </head>
 <body>
+    <div id="announcements" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <!-- Jezici u vrhu -->
     <header class="top-bar">
         <div id="open-status" class="status-badge">
@@ -62,10 +63,10 @@
         </div>
 
         <div class="lang-selector">
-            <button class="lang-btn active" data-lang="bs">BS</button>
-            <button class="lang-btn" data-lang="en">EN</button>
-            <button class="lang-btn" data-lang="tr">TR</button>
-            <button class="lang-btn" data-lang="ar">AR</button>
+            <button class="lang-btn active" data-lang="bs" lang="bs" aria-label="Bosanski" aria-pressed="true">BS</button>
+            <button class="lang-btn" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+            <button class="lang-btn" data-lang="tr" lang="tr" aria-label="Türkçe" aria-pressed="false">TR</button>
+            <button class="lang-btn" data-lang="ar" lang="ar" aria-label="العربية" aria-pressed="false">AR</button>
         </div>
         <div id="language-notice" role="status" hidden style="flex-basis:100%;color:var(--white);text-align:center">
             <span id="language-message"></span>
@@ -111,7 +112,7 @@
 
             <!-- Prikaz Jela -->
             <section class="menu-display">
-                <h3 id="active-category-name" class="active-category-title" aria-live="polite" aria-atomic="true">Pića</h3>
+                <h3 id="active-category-name" class="active-category-title">Pića</h3>
                 <div id="items-container" class="items-list">
                     <noscript>
                         <p>Za prikaz menija uključite JavaScript i ponovo učitajte stranicu.</p>
@@ -124,37 +125,42 @@
     </main>
 
     <!-- Pop-up Modal za Preporuke Priloga -->
-    <div id="recommendation-modal" class="modal-overlay">
+    <dialog id="recommendation-modal" class="modal-overlay" aria-labelledby="modal-title" aria-describedby="modal-sub">
         <div class="modal-card">
-            <button type="button" class="close-modal" aria-label="Zatvori">&times;</button>
+            <button type="button" class="close-modal" aria-label="Zatvori" autofocus>&times;</button>
             <h3 id="modal-title">Najčešće naručivano uz ovo</h3>
             <p id="modal-sub">Kliknite na dodatak za više detalja:</p>
             <div class="side-options"></div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Modal za zumiranje slike -->
-    <div id="image-lightbox" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="lightbox-img">
-        <button type="button" class="close-modal">&times;</button>
+    <dialog id="image-lightbox" class="modal-overlay" aria-labelledby="lightbox-img">
+        <button type="button" class="close-modal" aria-label="Zatvori" autofocus>&times;</button>
         <img id="lightbox-img" class="lightbox-content" alt="Slika u velikoj rezoluciji">
-    </div>
+    </dialog>
 
-    <div id="gallery-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="gallery-heading">
+    <dialog id="gallery-modal" class="modal-overlay" aria-labelledby="gallery-heading">
         <div class="modal-card">
             <h2 id="gallery-heading"></h2>
-            <button type="button" class="close-modal">&times;</button>
+            <button type="button" class="close-modal" aria-label="Zatvori" autofocus>&times;</button>
             <div class="gallery-grid"></div>
         </div>
-    </div>
+    </dialog>
 
     <section id="gallery" aria-labelledby="gallery-title" hidden>
         <div class="gallery-header">
             <h2 id="gallery-title"></h2>
-            <button type="button" id="gallery-all" aria-haspopup="dialog"></button>
+            <div class="gallery-actions">
+                <button type="button" id="gallery-motion" aria-pressed="false" aria-controls="gallery-track">
+                    <span aria-hidden="true">Ⅱ</span>
+                </button>
+                <button type="button" id="gallery-all" aria-haspopup="dialog" aria-controls="gallery-modal"></button>
+            </div>
         </div>
-        <div class="gallery-window" dir="ltr">
-            <div class="gallery-track"></div>
-        </div>
+        <button type="button" class="gallery-window" aria-haspopup="dialog" aria-controls="gallery-modal">
+            <span id="gallery-track" class="gallery-track" dir="ltr" aria-hidden="true"></span>
+        </button>
     </section>
 
     <!-- Sekcija Ocjena -->
@@ -163,7 +169,7 @@
         <p id="rating-sub">Vaše mišljenje nam je izuzetno važno!</p>
         <div class="rating-box">
             <span id="lbl-overall">Trenutna ocjena:</span>
-            <div class="stars">⭐⭐⭐⭐⭐ <strong>4.3/5.0</strong></div>
+            <div class="stars"><span aria-hidden="true">⭐⭐⭐⭐⭐</span> <strong>4.3/5.0</strong></div>
             <a href="https://www.google.com/maps/place/%C4%86evabd%C5%BEinica+Vezir/@44.8205925,15.8636139,16z/data=!4m8!3m7!1s0x476141838ee9f437:0xccebc1381cb7003b!8m2!3d44.8195497!4d15.863024!9m1!1b1!16s%2Fg%2F11q_2xkb_2?entry=ttu&g_ep=EgoyMDI2MTAxMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="google-btn" id="btn-google">Ostavi ocjenu na Google-u</a>
         </div>
     </section>
@@ -208,7 +214,7 @@
         <h3 id="list-title"></h3>
         <button id="list-close" type="button" class="close-modal" autofocus>&times;</button>
         <div id="list-lines"></div>
-        <p class="list-summary" aria-live="polite">
+        <p class="list-summary">
             <span class="estimate-label"></span> <bdi id="list-total"></bdi>
         </p>
         <button type="button" id="list-clear"></button>
@@ -216,7 +222,7 @@
 
     <div id="undo-layer" hidden>
         <div class="undo-toast">
-            <span id="undo-message" role="status" aria-live="polite" aria-atomic="true"></span>
+            <span id="undo-message"></span>
             <button type="button" id="undo-action"></button>
             <span class="undo-progress" aria-hidden="true"></span>
         </div>
