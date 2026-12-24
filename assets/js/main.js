@@ -3,8 +3,7 @@ import { activeCategory, initCategories } from './categories.js';
 import { defaultLanguage, loadLanguage, preferredLanguage, rememberLanguage } from './languages/index.js';
 import { localize } from './localize.js';
 import { renderMenu } from './menu.js';
-import { showDetail, bindModals, resetDetails } from './details.js';
-import { initUndoLayout } from './estimate.js';
+import { showDetail, bindModals, resetDetails, refreshDetail } from './details.js';
 import { startOpenStatus, updateOpenStatus } from './status.js';
 
 const search = document.getElementById('menu-search');
@@ -19,7 +18,6 @@ let searchTimer;
 
 function render() {
     clearTimeout(searchTimer);
-    resetDetails();
     return renderMenu(language, activeCategory(), search.value, item => {
         window.gtag?.('event', 'detalji_jela', { naziv_jela: item.name, kategorija: item.category });
         showDetail(item.id);
@@ -46,7 +44,8 @@ async function changeLanguage(code, save = false) {
         window.gtag?.('event', 'promjena_jezika', { odabrani_jezik: code });
     }
     localize(language);
-    render();
+    clearTimeout(searchTimer);
+    if (!refreshDetail()) render();
     updateOpenStatus(language.labels.status);
 }
 
@@ -59,11 +58,7 @@ document.querySelectorAll('[data-lang]').forEach(button => {
 });
 
 initCategories((category, scrollToCategory) => {
-    const leavingDetail = Boolean(document.querySelector('.detail-view'));
-    if (leavingDetail) {
-        // Let the browser finish restoring the list's history position first.
-        window.addEventListener('popstate', () => requestAnimationFrame(scrollToCategory), { once: true });
-    }
+    const leavingDetail = resetDetails(scrollToCategory);
     if (search.value || !document.querySelector('.menu-category')) {
         search.value = '';
         render();
@@ -73,6 +68,7 @@ initCategories((category, scrollToCategory) => {
 });
 
 search.addEventListener('input', () => {
+    resetDetails();
     const count = render();
     const term = search.value.trim();
     if (!term || count == null) return;
@@ -91,7 +87,10 @@ function setSearchOpen(open, returnFocus = true) {
     } else {
         const hadFilter = search.value.trim() !== '';
         search.value = '';
-        if (hadFilter) render();
+        if (hadFilter) {
+            resetDetails();
+            render();
+        }
         if (returnFocus) toggle.focus({ preventScroll: true });
     }
 }
@@ -116,5 +115,4 @@ document.querySelector('.phone-link').addEventListener('click', () => window.gta
 const preferred = preferredLanguage();
 if (preferred !== language.code) changeLanguage(preferred);
 startOpenStatus(() => language.labels.status);
-initUndoLayout();
 initGallery();

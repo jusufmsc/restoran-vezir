@@ -8,7 +8,7 @@ export function buildMenu(translations = bs) {
         menu.categories[category] = translations.categories?.[category] || bs.categories[category];
         menu.items[category] = keys.map(key => {
             const subcategory = translations.subcategories?.[key] || bs.subcategories[key];
-            const group = { subcategory, items: [] };
+            const group = { subcategoryKey: key, subcategory, items: [] };
             groups.set(key, group);
             return group;
         });

@@ -1,8 +1,12 @@
+import { categories } from './data/catalog.js';
 import { formatPrice } from './data/price.js';
 import { createAddButton } from './estimate.js';
 
 const title = document.getElementById('active-category-name');
 const list = document.getElementById('items-container');
+
+// Seed defaults once so an explicitly closed first group stays closed.
+const openGroups = new Set(Object.values(categories).map(keys => keys[0]));
 
 function normalize(value = '') {
     return value.toLowerCase().normalize('NFD')
@@ -45,7 +49,7 @@ function appendItem(parent, item, { code, labels }, open, categoryName) {
     parent.append(line);
 }
 
-function appendAccordion(section, name, expanded) {
+function appendAccordion(section, name, key) {
     const button = document.createElement('button');
     button.className = 'accordion-btn';
     button.innerHTML = '<span></span><span>▼</span>';
@@ -57,8 +61,12 @@ function appendAccordion(section, name, expanded) {
         button.lastElementChild.textContent = value ? '▲' : '▼';
         button.setAttribute('aria-expanded', String(value));
     }
-    setExpanded(expanded);
-    button.addEventListener('click', () => setExpanded(content.hidden));
+    setExpanded(openGroups.has(key));
+    button.addEventListener('click', () => {
+        if (content.hidden) openGroups.add(key);
+        else openGroups.delete(key);
+        setExpanded(content.hidden);
+    });
     section.append(button, content);
     return content;
 }
@@ -84,8 +92,8 @@ export function renderMenu(language, category, query, open) {
         const groups = menu.items[key];
         // Portion names like "Petica" rely on the category name "Ćevapi".
         const categoryMatch = term && normalize(menu.categories[key]) === term;
-        for (const [index, group] of groups.entries()) {
-            const parent = !term && groups.length > 1 ? appendAccordion(section, group.subcategory, index === 0) : section;
+        for (const group of groups) {
+            const parent = !term && groups.length > 1 ? appendAccordion(section, group.subcategory, group.subcategoryKey) : section;
             for (const item of group.items) {
                 if (term && !categoryMatch && !normalize(item.name).includes(term) && !normalize(item.desc).includes(term)) continue;
                 count++;

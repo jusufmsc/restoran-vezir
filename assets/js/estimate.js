@@ -1,13 +1,32 @@
 import { formatPrice } from './data/price.js';
+import { loadEstimate, saveEstimate } from './estimate/storage.js';
+import { cancelFlights, flyToBasket, inFlightCount, squeezeButton } from './estimate/fly.js';
+import { dismissUndo, initUndoLayout, positionUndo, showUndo } from './estimate/undo.js';
 
+export const DEFER_BADGE_UNTIL_LAND = false;
+
+const estimate = loadEstimate();
+const rows = new Map();
 const bar = document.getElementById('list-bar');
+const badge = document.getElementById('list-count');
+const barTotal = document.getElementById('bar-total');
 const dialog = document.getElementById('list-modal');
+const listTotal = document.getElementById('list-total');
 const lines = document.getElementById('list-lines');
-const quantities = new Map();
+const closeButton = document.getElementById('list-close');
+const clearButton = document.getElementById('list-clear');
+const undoAction = document.getElementById('undo-action');
+const undoMessage = document.getElementById('undo-message');
 let catalog;
 let labels;
 let lang;
 let numbers;
+let closeList;
+
+export function initList(onEmpty) {
+    closeList = onEmpty;
+    initUndoLayout();
+}
 
 export function localizeList(code, menu, translations) {
     catalog = menu.byId;
@@ -16,15 +35,51 @@ export function localizeList(code, menu, translations) {
     numbers = new Intl.NumberFormat(code);
     refreshUndoText();
     rebuildLines();
+    updateTotals();
 }
 
-function rebuildLines() {
-    lines.replaceChildren();
-    for (const key of quantities.keys()) {
-        if (catalog.has(key)) appendLine(key);
-        else quantities.delete(key);
-    }
+function displayCount() {
+    const pending = DEFER_BADGE_UNTIL_LAND ? inFlightCount() : 0;
+    badge.textContent = '(' + numbers.format(estimate.count - pending) + ')';
+}
+
+function updateTotals() {
+    const formatted = formatPrice(estimate.totalFeninga, lang, labels);
+    barTotal.textContent = listTotal.textContent = formatted;
+    bar.hidden = clearButton.disabled = !estimate.size;
+    displayCount();
+    positionUndo();
+}
+
+function addToList(id, button) {
+    if (!estimate.add(id)) return;
+    updateRow(id);
+    saveEstimate(estimate);
     updateTotals();
+    flyToBasket(id, button, dialog.open ? dialog : document.body,
+        DEFER_BADGE_UNTIL_LAND ? displayCount : null);
+    if (DEFER_BADGE_UNTIL_LAND) displayCount();
+}
+
+function decrease(id, removeAll = false) {
+    const qty = estimate.quantity(id);
+    if (!qty) return;
+    const remove = removeAll || qty === 1;
+    cancelFlights(id, remove ? qty : 1);
+    if (remove) {
+        estimate.remove(id);
+        const { line } = rows.get(id);
+        if (line.contains(document.activeElement)) closeButton.focus();
+        line.remove();
+        rows.delete(id);
+    } else {
+        estimate.set(id, qty - 1);
+        updateRow(id);
+    }
+    saveEstimate(estimate);
+    updateTotals();
+    if (remove) offerUndo();
+    if (!estimate.size && dialog.open) closeList();
 }
 
 function control(symbol, label, action) {
@@ -33,109 +88,6 @@ function control(symbol, label, action) {
     button.textContent = symbol;
     button.setAttribute('aria-label', label);
     button.addEventListener('click', action);
-    return button;
-}
-
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const badge = document.getElementById('list-count');
-const basketIcon = document.getElementById('basket-icon');
-const flights = new Set();
-let trueCount = 0;
-let frame;
-
-function displayCount(pop = false) {
-    badge.textContent = '(' + numbers.format(trueCount - flights.size) + ')';
-    if (!pop) return;
-    for (const target of [basketIcon, badge]) {
-        target.getAnimations().forEach(animation => animation.cancel());
-        if (reducedMotion.matches) {
-            target.animate([{ opacity: 0.65 }, { opacity: 1 }], 140);
-        } else {
-            target.animate([
-                { transform: 'scale(1)', easing: 'ease-out' },
-                { transform: 'scale(1.28)', offset: 0.35, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
-                { transform: 'scale(1)' },
-            ], 280);
-        }
-    }
-}
-
-function center(element) {
-    const rect = element.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-}
-
-function removeFlight(flight) {
-    flight.dot.remove();
-    flights.delete(flight);
-}
-
-function animateFlights(now) {
-    frame = null;
-    if (!flights.size) return;
-    // Track the sticky target through scrolling, resizing and direction changes.
-    const end = center(badge);
-    const host = dialog.open ? dialog : document.body;
-    for (const flight of flights) {
-        const { dot, start, started, lift } = flight;
-        const progress = Math.max(0, (now - started) / 600);
-        if (progress >= 1 || reducedMotion.matches) {
-            removeFlight(flight);
-            displayCount(true);
-            continue;
-        }
-        if (dot.parentNode !== host) host.append(dot);
-        const t = progress * progress * (3 - 2 * progress);
-        const x = start.x + (end.x - start.x) * t;
-        const y = start.y + (end.y - start.y) * t - 4 * lift * t * (1 - t);
-        dot.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${1 - 0.55 * t})`;
-    }
-    if (flights.size) frame = requestAnimationFrame(animateFlights);
-}
-
-function addToList(key, button) {
-    if (reducedMotion.matches) {
-        changeQuantity(key, 1);
-        displayCount(true);
-        return;
-    }
-    const start = center(button);
-    const dot = document.createElement('span');
-    dot.className = 'basket-dot';
-    dot.setAttribute('aria-hidden', 'true');
-    dot.style.transform = `translate3d(${start.x}px, ${start.y}px, 0) translate(-50%, -50%)`;
-    (dialog.open ? dialog : document.body).append(dot);
-    const flight = { key, dot, start, started: performance.now() };
-    // Reserve one badge increment before updating totals and revealing the bar.
-    flights.add(flight);
-    changeQuantity(key, 1);
-    const end = center(badge);
-    flight.lift = Math.min(120, Math.max(40, Math.hypot(end.x - start.x, end.y - start.y) * 0.22));
-    if (frame == null) frame = requestAnimationFrame(animateFlights);
-}
-
-function squeezeButton(button) {
-    button.classList.add('squeeze');
-    let animation;
-    function squeeze() {
-        animation?.cancel();
-        if (reducedMotion.matches) {
-            animation = button.animate([{ opacity: 0.75 }, { opacity: 1 }], 120);
-            return;
-        }
-        animation = button.animate([
-            { transform: 'scale(1)', easing: 'ease-out' },
-            { transform: 'scale(0.86)', offset: 80 / 340, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
-            { transform: 'scale(1)' },
-        ], 340);
-    }
-    button.addEventListener('pointerdown', event => {
-        if (event.button === 0) squeeze();
-    });
-    // Keyboard and assistive clicks have no preceding pointer press.
-    button.addEventListener('click', event => {
-        if (event.detail === 0) squeeze();
-    });
     return button;
 }
 
@@ -150,162 +102,85 @@ export function createAddButton(item, { detail = false } = {}) {
     return squeezeButton(button);
 }
 
-function changeQuantity(key, delta) {
-    const quantity = (quantities.get(key) || 0) + delta;
-    // A removal can supersede additions still on their way to the badge.
-    if (delta < 0) {
-        for (const flight of flights) {
-            if (flight.key !== key) continue;
-            removeFlight(flight);
-            if (quantity > 0) break;
-        }
-    }
-    if (quantity <= 0) {
-        rememberRemoval(key);
-        quantities.delete(key);
-        const line = document.getElementById('line-' + key);
-        if (line.contains(document.activeElement)) document.getElementById('list-close').focus();
-        line.remove();
-    } else {
-        if (!quantities.has(key)) appendLine(key);
-        quantities.set(key, quantity);
-    }
-    updateTotals();
-}
-
-function appendLine(key) {
-    const { name } = catalog.get(key);
+function appendLine(id) {
+    const { name } = catalog.get(id);
     const line = document.createElement('div');
-    line.id = 'line-' + key;
+    line.id = 'line-' + id;
     line.className = 'list-line';
     const title = document.createElement('strong');
     title.textContent = name;
     const subtotal = document.createElement('bdi');
+    const quantity = document.createElement('bdi');
     const controls = document.createElement('div');
     controls.className = 'list-controls';
     controls.append(
-        control('−', labels.decrease + ' · ' + name, () => changeQuantity(key, -1)),
-        document.createElement('bdi'),
-        squeezeButton(control('+', labels.increase + ' · ' + name, event => addToList(key, event.currentTarget)))
+        control('−', labels.decrease + ' · ' + name, () => decrease(id)),
+        quantity,
+        squeezeButton(control('+', labels.increase + ' · ' + name, event => addToList(id, event.currentTarget)))
     );
-    const remove = control(labels.removeItem, labels.removeItem + ' · ' + name,
-        () => changeQuantity(key, -quantities.get(key)));
+    const remove = control(labels.removeItem, labels.removeItem + ' · ' + name, () => decrease(id, true));
     line.append(title, subtotal, controls, remove);
     lines.append(line);
+    const row = { line, quantity, subtotal };
+    rows.set(id, row);
+    return row;
 }
 
-function updateTotals() {
-    let count = 0;
-    let total = 0;
-    for (const [key, quantity] of quantities) {
-        const subtotal = catalog.get(key).priceFeninga * quantity;
-        count += quantity;
-        total += subtotal;
-        const line = document.getElementById('line-' + key);
-        line.querySelector('bdi').textContent = formatPrice(subtotal, lang, labels);
-        line.querySelector('.list-controls bdi').textContent = numbers.format(quantity);
-    }
-    const formatted = formatPrice(total, lang, labels);
-    document.getElementById('list-total').textContent = formatted;
-    document.getElementById('bar-total').textContent = formatted;
-    trueCount = count;
-    displayCount();
-    bar.hidden = count === 0;
-    positionUndo();
-    if (!count && dialog.open) history.back();
+function updateRow(id) {
+    const row = rows.get(id) ?? appendLine(id);
+    const qty = estimate.quantity(id);
+    row.quantity.textContent = numbers.format(qty);
+    row.subtotal.textContent = formatPrice(catalog.get(id).priceFeninga * qty, lang, labels);
 }
 
-document.getElementById('list-clear').addEventListener('click', () => {
-    rememberRemoval();
-    flights.forEach(removeFlight);
-    quantities.clear();
+function rebuildLines() {
+    rows.clear();
     lines.replaceChildren();
-    updateTotals();
-});
-
-const undoLayer = document.getElementById('undo-layer');
-const undoAction = document.getElementById('undo-action');
-const undoDuration = 5000;
-let pending;
+    for (const [id] of estimate.entries()) updateRow(id);
+}
 
 function refreshUndoText() {
-    if (!pending) return;
-    const name = catalog.get(pending.key)?.name;
-    document.getElementById('undo-message').textContent = name
-        ? (labels.itemRemoved || 'Removed {name}').replace('{name}', name)
-        : labels.listCleared || 'List cleared';
-    undoAction.textContent = labels.undo || 'Undo';
+    const { removedId } = estimate;
+    if (removedId === undefined) return;
+    undoMessage.textContent = removedId
+        ? labels.itemRemoved.replace('{name}', catalog.get(removedId).name)
+        : labels.listCleared;
+    undoAction.textContent = labels.undo;
 }
 
-function dismissUndo() {
-    if (!pending) return;
-    clearTimeout(pending.timer);
-    pending = null;
-    undoLayer.hidden = true;
-    dialog.style.removeProperty('--undo-space');
-}
-
-function rememberRemoval(key) {
-    dismissUndo();
-    pending = {
-        key,
-        before: new Map(quantities),
-        started: performance.now(),
-        timer: setTimeout(dismissUndo, undoDuration),
-    };
-    undoLayer.style.setProperty('--undo-duration', undoDuration + 'ms');
-    undoLayer.style.setProperty('--undo-delay', '0ms');
-    // Flush the hidden state so consecutive removals restart the animation.
-    void undoLayer.offsetWidth;
-    undoLayer.hidden = false;
+function offerUndo() {
+    showUndo(estimate.discardUndo);
     refreshUndoText();
+    positionUndo();
 }
 
-undoAction.addEventListener('click', () => {
-    if (!pending) return;
-    const { key, before } = pending;
-    dismissUndo();
-    // Preserve the original order and any additions made during the undo window.
-    const updated = new Map(quantities);
-    quantities.clear();
-    for (const [id, amount] of before) {
-        const removed = !key || id === key ? amount : 0;
-        quantities.set(id, removed + (updated.get(id) || 0));
-        updated.delete(id);
-    }
-    for (const [id, amount] of updated) quantities.set(id, amount);
-    rebuildLines();
-    if (dialog.open) document.getElementById('list-close').focus();
+clearButton.addEventListener('click', () => {
+    if (!estimate.size || clearButton.disabled) return;
+    clearButton.disabled = true;
+    cancelFlights();
+    estimate.clear();
+    saveEstimate(estimate);
+    rows.clear();
+    lines.replaceChildren();
+    updateTotals();
+    offerUndo();
+    if (dialog.open) closeList();
 });
 
-// A native modal makes elements outside it inert, even with a higher z-index.
-export function positionUndo() {
-    if (!pending) return;
-    const host = dialog.open ? dialog : document.body;
-    if (undoLayer.parentElement !== host) {
-        undoLayer.style.setProperty('--undo-delay', (pending.started - performance.now()) + 'ms');
-        host.append(undoLayer);
+undoAction.addEventListener('click', () => {
+    const { removedId } = estimate;
+    if (!estimate.undo()) return;
+    dismissUndo();
+    saveEstimate(estimate);
+    if (removedId === null) {
+        rebuildLines();
+    } else {
+        updateRow(removedId);
+        // A restored row may have been added again during the Undo window.
+        const index = Array.from(estimate.entries()).findIndex(([id]) => id === removedId);
+        const row = rows.get(removedId).line;
+        if (lines.children[index] !== row) lines.insertBefore(row, lines.children[index]);
     }
-    let bottom = bar.offsetHeight;
-    if (!dialog.open) {
-        const links = Array.from(document.querySelectorAll('.site-footer a'),
-            link => link.getBoundingClientRect()).sort((a, b) => b.bottom - a.bottom);
-        for (const rect of links) {
-            if (rect.top < innerHeight && rect.bottom > innerHeight - bottom - undoLayer.offsetHeight - 20) {
-                bottom = Math.max(bottom, innerHeight - rect.top);
-            }
-        }
-    }
-    undoLayer.style.setProperty('--undo-bottom', bottom + 'px');
-    dialog.style.setProperty('--undo-space', (bar.offsetHeight + undoLayer.offsetHeight + 24) + 'px');
-}
-
-export function initUndoLayout() {
-    window.addEventListener('resize', positionUndo);
-    window.addEventListener('scroll', positionUndo, { passive: true });
-    if (typeof ResizeObserver === 'function') {
-        const observer = new ResizeObserver(positionUndo);
-        observer.observe(bar);
-        observer.observe(undoLayer);
-    }
-}
+    updateTotals();
+    if (dialog.open) closeButton.focus();
+});

@@ -1,5 +1,7 @@
 import { formatPrice } from './data/price.js';
-import { createAddButton, positionUndo } from './estimate.js';
+import { createAddButton, initList } from './estimate.js';
+import { positionUndo } from './estimate/undo.js';
+import { cancelFlights } from './estimate/fly.js';
 
 const modal = document.getElementById('recommendation-modal');
 const lightbox = document.getElementById('image-lightbox');
@@ -36,6 +38,9 @@ function toggleGallery(open, zooming) {
 }
 
 let current = null;
+let backPending = false;
+let resetting = false;
+let afterReset;
 let getLanguage;
 
 const sideIcons = {
@@ -58,10 +63,11 @@ function renderRecommendations(id) {
 }
 
 function showOverlay(overlay) {
+    if ((overlay === 'list') !== listDialog.open) cancelFlights();
     if (overlay === 'list' && !listDialog.open) listDialog.showModal();
     if (overlay !== 'list' && listDialog.open) listDialog.close();
     positionUndo();
-    if (overlay === 'sides') renderRecommendations(current.id);
+    if (overlay === 'sides') renderRecommendations(current.itemId);
     modal.style.display = overlay === 'sides' ? 'flex' : 'none';
     const galleryZoom = overlay === 'gallery-zoom';
     toggleGallery(overlay === 'gallery' || galleryZoom, galleryZoom);
@@ -69,17 +75,32 @@ function showOverlay(overlay) {
     lightbox.style.display = zooming ? 'flex' : 'none';
     if (zooming) {
         const zoom = document.getElementById('lightbox-img');
-        const photo = galleryZoom ? current.photo : document.querySelector('.detail-image-box img');
+        const photo = galleryZoom
+            ? Array.from(gallery.querySelectorAll('.gallery-card')).find(card => card.dataset.src === current.src)?.firstElementChild
+            : document.querySelector('.detail-image-box img');
+        if (!photo) {
+            requestBack();
+            return;
+        }
         zoom.src = photo.src;
         zoom.alt = photo.alt;
         if (galleryZoom) lightbox.querySelector('.close-modal').focus({ preventScroll: true });
     }
 }
 
-function openOverlay(overlay, photo) {
-    current = { depth: 0, ...current, overlay, photo };
-    history.pushState({ menuDetail: current }, '');
-    showOverlay(overlay);
+function requestBack() {
+    if (!current || backPending) return;
+    backPending = true;
+    history.back();
+}
+
+function openOverlay(view, src) {
+    if (backPending || current?.view === view) return;
+    // Overlay entries retain only the identifiers needed to restore their background.
+    current = { ...current, view };
+    if (src) current.src = src;
+    history.pushState(current, '');
+    showOverlay(view);
 }
 
 export function openGallery() {
@@ -88,82 +109,93 @@ export function openGallery() {
 
 export function zoomGalleryPhoto(button) {
     zoomTrigger = button;
-    const image = button.querySelector('img');
-    openOverlay('gallery-zoom', { src: image.getAttribute('src'), alt: image.alt });
+    openOverlay('gallery-zoom', button.dataset.src);
 }
 
-export function showDetail(id) {
-    current = { id, depth: 1 };
-    history.pushState({ menuDetail: current }, '');
-    renderDetail(id);
-}
-
-// A category, search or language change replaces the entire detail flow.
-export function resetDetails() {
-    if (!current) return;
-    const depth = current.depth + (current.overlay === 'gallery-zoom' ? 2 : Number(Boolean(current.overlay)));
-    current = null;
+export function showDetail(itemId, replace = false) {
+    if (backPending) return;
+    const item = getLanguage().menu.byId.get(itemId);
+    if (!item) return;
+    current = { view: 'detail', itemId, catKey: item.category };
+    if (replace) history.replaceState(current, '');
+    else history.pushState(current, '');
     showOverlay(null);
-    history.go(-depth);
+    renderDetail(itemId);
+}
+
+export function refreshDetail() {
+    if (!current?.itemId || resetting) return false;
+    renderDetail(current.itemId);
+    showOverlay(current.view);
+    return true;
+}
+
+// Search/category changes leave the entire chain, including a recommended side.
+// Traverse one entry per popstate so detail records need no navigation depth.
+export function resetDetails(onReturn) {
+    if (!current) return false;
+    resetting = true;
+    afterReset = onReturn;
+    showOverlay(null);
+    requestBack();
+    return true;
 }
 
 export function bindModals(readLanguage, returnToList) {
     getLanguage = readLanguage;
+    initList(requestBack);
     gallery.addEventListener('click', event => {
-        if (event.target === gallery || event.target.closest('.close-modal')) history.back();
+        if (event.target === gallery || event.target.closest('.close-modal')) requestBack();
     });
     listBar.addEventListener('click', () => openOverlay('list'));
-    document.getElementById('list-close').addEventListener('click', () => history.back());
+    document.getElementById('list-close').addEventListener('click', requestBack);
     listDialog.addEventListener('cancel', event => {
         event.preventDefault();
-        history.back();
+        requestBack();
     });
     listDialog.addEventListener('click', event => {
         if (event.target !== listDialog) return;
         const box = listDialog.getBoundingClientRect();
         if (event.clientX < box.left || event.clientX > box.right ||
-            event.clientY < box.top || event.clientY > box.bottom) history.back();
+            event.clientY < box.top || event.clientY > box.bottom) requestBack();
     });
     window.addEventListener('keydown', event => {
         if (event.key === 'Escape' && current && !event.repeat) {
             event.preventDefault();
-            history.back();
+            requestBack();
         }
     });
-    window.addEventListener('popstate', event => {
-        const next = event.state?.menuDetail;
-        if (!current && !next) return;
-        // Forward may revisit an estimate that has since been cleared.
-        if (next?.overlay === 'list' && listBar.hidden) {
-            history.back();
-            return;
-        }
-        if (next?.depth && !getLanguage().menu.byId.has(next.id)) return;
+    function restore(state) {
+        backPending = false;
         const previous = current;
-        current = next;
-        if (!next) {
-            showOverlay(null);
-            if (previous.depth) returnToList();
+        current = state?.view ? state : null;
+        if (current?.itemId && !getLanguage().menu.byId.has(current.itemId)) current = null;
+        if (resetting) {
+            if (current) return requestBack();
+            resetting = false;
+            if (afterReset) requestAnimationFrame(afterReset);
+            afterReset = null;
             return;
         }
-        if (next.depth && previous?.id !== next.id) {
-            renderDetail(next.id);
+        if (current?.view === 'list' && listBar.hidden) return requestBack();
+        if (current?.itemId !== previous?.itemId) {
+            if (current?.itemId) renderDetail(current.itemId);
+            else returnToList();
         }
-        showOverlay(next.overlay);
-    });
+        showOverlay(current?.view);
+    }
+    window.addEventListener('popstate', event => restore(event.state));
+    if (history.state?.view) restore(history.state);
+
     modal.addEventListener('click', event => {
         const side = event.target.closest('[data-side]');
         if (side) {
-            const id = side.dataset.side;
-            current = { id, depth: current.depth + 1 };
-            history.replaceState({ menuDetail: current }, '');
-            showOverlay(null);
-            renderDetail(id);
+            showDetail(side.dataset.side, true);
         } else if (event.target === modal || event.target.closest('.close-modal')) {
-            history.back();
+            requestBack();
         }
     });
-    lightbox.addEventListener('click', () => history.back());
+    lightbox.addEventListener('click', requestBack);
 }
 
 function element(tag, className, text) {
@@ -181,7 +213,7 @@ function renderDetail(id) {
     heading.hidden = false;
     heading.textContent = menu.categories[item.category];
     const backButton = element('button', 'back-btn', t.backBtn);
-    backButton.addEventListener('click', () => history.back());
+    backButton.addEventListener('click', requestBack);
 
     const view = element('div', 'detail-view');
     const info = element('div', 'detail-info');
