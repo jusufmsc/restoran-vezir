@@ -12,6 +12,39 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <script>
+        // Start before first paint, independently of the menu module.
+        (() => {
+            if (!window.matchMedia || !window.AbortController) return;
+            const motion = matchMedia('(prefers-reduced-motion: reduce)');
+            if (motion.matches || location.hash || window.scrollY) return;
+            const replay = new URLSearchParams(location.search).get('replay') === '1';
+            try {
+                if (!replay && sessionStorage.getItem('vezir.heroSeen')) return;
+                sessionStorage.setItem('vezir.heroSeen', '1');
+            } catch { /* Storage is optional in QR scanner browsers. */ }
+
+            const root = document.documentElement;
+            const events = new AbortController();
+            const options = { signal: events.signal, passive: true };
+            const HERO_TIMEOUT_MS = 1800;
+            const fallback = setTimeout(finish, HERO_TIMEOUT_MS);
+            function finish() {
+                clearTimeout(fallback);
+                events.abort();
+                root.classList.remove('hero-reveal');
+            }
+            for (const type of ['pointerdown', 'keydown', 'scroll', 'wheel', 'pagehide']) {
+                window.addEventListener(type, finish, options);
+            }
+            motion.addEventListener?.('change', finish, options);
+            document.addEventListener('animationend', event => {
+                if (event.animationName === 'hero-settle' && event.target.id === 'btn-scroll') finish();
+            }, options);
+            root.classList.add('hero-reveal');
+        })();
+    </script>
+
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-1P1852QLJF"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -216,35 +249,7 @@
             container.append(message, retry);
         };
 
-        import('./assets/js/main.js').then(() => {
-            if (!window.matchMedia || !window.AbortController) return;
-            const motion = matchMedia('(prefers-reduced-motion: reduce)');
-            if (motion.matches || location.hash || window.scrollY) return;
-            const replay = new URLSearchParams(location.search).get('replay') === '1';
-            try {
-                if (!replay && sessionStorage.getItem('vezir.heroSeen')) return;
-                sessionStorage.setItem('vezir.heroSeen', '1');
-            } catch { /* Storage is optional in QR scanner browsers. */ }
-
-            const root = document.documentElement;
-            const events = new AbortController();
-            const options = { signal: events.signal, passive: true };
-            const HERO_TIMEOUT_MS = 1800;
-            const fallback = setTimeout(finish, HERO_TIMEOUT_MS);
-            function finish() {
-                clearTimeout(fallback);
-                events.abort();
-                root.classList.remove('hero-reveal');
-            }
-            for (const type of ['pointerdown', 'keydown', 'scroll', 'wheel', 'pagehide']) {
-                window.addEventListener(type, finish, options);
-            }
-            motion.addEventListener?.('change', finish, options);
-            document.addEventListener('animationend', event => {
-                if (event.animationName === 'hero-settle' && event.target.id === 'btn-scroll') finish();
-            }, options);
-            root.classList.add('hero-reveal');
-        }, menuLoadFailed);
+        import('./assets/js/main.js').catch(menuLoadFailed);
     </script>
 </body>
 </html>
