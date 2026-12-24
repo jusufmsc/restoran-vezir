@@ -1,5 +1,8 @@
 import { openGallery, zoomGalleryPhoto } from './details.js';
 
+const MIN_CARDS_PER_GROUP = 8;
+const SECONDS_PER_CARD = 4;
+
 const section = document.getElementById('gallery');
 const track = section.querySelector('.gallery-track');
 const grid = document.querySelector('.gallery-grid');
@@ -29,6 +32,8 @@ export function localizeGallery(menu, translations) {
 function labelCard(button) {
     const photo = photos.get(button.dataset.src);
     const alt = names.get(photo.src) || photo.alt || photo.name || labels.galleryTitle;
+    // Only the moving strip uses physical LTR coordinates.
+    button.dir = document.documentElement.dir;
     button.firstElementChild.alt = alt;
     const action = button.closest('.gallery-grid') ? labels.galleryZoom : labels.galleryOpen;
     button.setAttribute('aria-label', action + ' · ' + alt);
@@ -61,7 +66,7 @@ function renderGallery() {
     const group = document.createElement('div');
     group.className = 'gallery-group';
     // At least eight 140px cards per half cover the 1000px viewport even with one photo.
-    const repetitions = Math.ceil(8 / photos.size);
+    const repetitions = Math.ceil(MIN_CARDS_PER_GROUP / photos.size);
     for (let i = 0; i < repetitions; i++) {
         for (const src of photos.keys()) {
             group.append(card(src, i > 0));
@@ -74,7 +79,7 @@ function renderGallery() {
         button.tabIndex = -1;
         button.setAttribute('aria-hidden', 'true');
     });
-    track.style.animationDuration = group.childElementCount * 4 + 's';
+    track.style.animationDuration = group.childElementCount * SECONDS_PER_CARD + 's';
     track.append(group, copy);
     document.querySelectorAll('.gallery-card').forEach(labelCard);
 }

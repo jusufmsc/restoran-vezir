@@ -112,6 +112,8 @@ export const items = {
 };
 
 export const labels = {
+    pageTitle: "Restoran Vezir - قائمة الطعام",
+    country: "البوسنة والهرسك",
     free: "مجاناً",
     galleryTitle: "من مطبخنا",
     galleryAll: "عرض الكل",
@@ -136,7 +138,7 @@ export const labels = {
     languageError: "تعذر تحميل اللغة.", retry: "إعادة المحاولة",
     placeholder: "🔍 ابحث عن طعام أو شراب...", results: "نتائج البحث عن", empty: "لا توجد نتائج لـ",
     heroSub: "حيث تلتقي التقاليد بالجودة", btnScroll: "عرض القائمة ↓", catTitle: "القائمة",
-    learnMore: "التفاصيل", backBtn: "← العودة للقائمة", sideRecBtn: "💡 يُطلب كثيراً مع هذا الطبق",
+    learnMore: "التفاصيل", backBtn: "→ العودة للقائمة", sideRecBtn: "💡 يُطلب كثيراً مع هذا الطبق",
     modalTitle: "يُطلب كثيراً مع هذا الطبق", modalSub: "انقر للتفاصيل:",
     ratingTitle: "اترك تقييمك", ratingSub: "رأيك يهمنا جداً!",
     overall: "التقييم العام:", googleBtn: "تقييم على Google",

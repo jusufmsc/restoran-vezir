@@ -4,6 +4,9 @@ import { localizeList } from './estimate.js';
 export function localize({ code, menu, labels: t }) {
     document.documentElement.lang = code;
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.pageTitle;
+    document.getElementById('address-country').textContent = t.country;
+    document.querySelector('#recommendation-modal .close-modal').setAttribute('aria-label', t.galleryClose);
     document.getElementById('list-label').textContent = t.listTitle;
     document.getElementById('list-title').textContent = t.listTitle;
     document.getElementById('list-close').setAttribute('aria-label', t.closeList);

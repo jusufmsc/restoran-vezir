@@ -1,5 +1,10 @@
 import { categories } from './data/catalog.js';
 
+const ACTIVATION_OFFSET_PX = 32;
+const END_TOLERANCE_PX = 2;
+const NAVIGATION_TIMEOUT_MS = 1200;
+const SCROLL_IDLE_MS = 120;
+
 const nav = document.querySelector('.categories-nav');
 const toolbar = document.querySelector('.menu-toolbar');
 const track = nav.querySelector('.category-track');
@@ -60,7 +65,7 @@ function activate(button) {
 
 function syncSection() {
     if (resumeTimer || !sections.length) return;
-    const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - END_TOLERANCE_PX;
     let section = sections[0];
     for (const candidate of sections) {
         if (!atEnd && candidate.getBoundingClientRect().top > activationLine) break;
@@ -76,7 +81,7 @@ function observeSections() {
     sections = [...list.querySelectorAll('.menu-category')];
     if (!sections.length) return;
     const offset = topBar.offsetHeight + toolbar.offsetHeight;
-    activationLine = Math.min(innerHeight - 2, offset + 32);
+    activationLine = Math.min(innerHeight - 2, offset + ACTIVATION_OFFSET_PX);
     // A thin band below the sticky bars catches crossings in either direction.
     const bottom = innerHeight - activationLine - 1;
     observer = new IntersectionObserver(syncSection, {
@@ -113,7 +118,7 @@ export function initCategories(onSelect) {
         });
         button.addEventListener('click', () => {
             clearTimeout(resumeTimer);
-            resumeTimer = setTimeout(resumeSpy, 1200);
+            resumeTimer = setTimeout(resumeSpy, NAVIGATION_TIMEOUT_MS);
             activate(button);
             function scrollToCategory() {
                 if (active !== button) return;
@@ -130,8 +135,8 @@ export function initCategories(onSelect) {
     window.addEventListener('scroll', () => {
         if (resumeTimer) {
             clearTimeout(resumeTimer);
-            resumeTimer = setTimeout(resumeSpy, 120);
-        } else if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2 ||
+            resumeTimer = setTimeout(resumeSpy, SCROLL_IDLE_MS);
+        } else if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - END_TOLERANCE_PX ||
                    active === buttons[buttons.length - 1]) {
             syncSection();
         }

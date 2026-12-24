@@ -3,6 +3,10 @@ const icon = document.getElementById('basket-icon');
 const badge = document.getElementById('list-count');
 const flights = new Set();
 const FLIGHT_DURATION_MS = 400;
+const CLEANUP_GRACE_MS = 200;
+const MIN_LIFT_PX = 40;
+const MAX_LIFT_PX = 120;
+const LIFT_RATIO = 0.22;
 
 export function inFlightCount() {
     return flights.size;
@@ -26,7 +30,7 @@ function center(element) {
 }
 
 function arc(start, end) {
-    const lift = Math.min(120, Math.max(40, Math.hypot(end.x - start.x, end.y - start.y) * 0.22));
+    const lift = Math.min(MAX_LIFT_PX, Math.max(MIN_LIFT_PX, Math.hypot(end.x - start.x, end.y - start.y) * LIFT_RATIO));
     return Array.from({ length: 17 }, (_, i) => {
         const t = i / 16;
         const x = start.x + (end.x - start.x) * t;
@@ -63,7 +67,7 @@ export function flyToBasket(id, button, host, onEnd) {
         flight.animation = dot.animate(frames, { duration: FLIGHT_DURATION_MS, easing: 'cubic-bezier(.3,0,.5,1)' });
         flight.animation.onfinish = () => finish(true);
         flight.animation.oncancel = () => finish(false);
-        flight.timer = setTimeout(flight.cancel, FLIGHT_DURATION_MS + 200);
+        flight.timer = setTimeout(flight.cancel, FLIGHT_DURATION_MS + CLEANUP_GRACE_MS);
     } catch {
         flight.cancel();
     }

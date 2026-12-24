@@ -1,3 +1,4 @@
+const MINUTE_MS = 60_000;
 const hours = {
     daily: { open: '07:00', close: '23:00' },
     // Same-day shifts, keyed by Sarajevo weekday. Use null for a closed day.
@@ -56,7 +57,7 @@ export function startOpenStatus(getLabels) {
     function refresh() {
         clearTimeout(timer);
         updateOpenStatus(getLabels());
-        timer = setTimeout(refresh, 60000 - Date.now() % 60000);
+        timer = setTimeout(refresh, MINUTE_MS - Date.now() % MINUTE_MS);
     }
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) refresh();

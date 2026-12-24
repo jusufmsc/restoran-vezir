@@ -20,14 +20,12 @@ function toggleGallery(open, zooming) {
             node.inert = true;
             background.push(node);
         }
-        document.documentElement.classList.add('gallery-open');
         gallery.style.display = 'flex';
         gallery.querySelector('.close-modal').focus({ preventScroll: true });
     }
     gallery.inert = zooming;
     if (!open && galleryTrigger) {
         gallery.style.display = 'none';
-        document.documentElement.classList.remove('gallery-open');
         for (const node of background.splice(0)) node.inert = false;
         galleryTrigger.focus({ preventScroll: true });
         galleryTrigger = zoomTrigger = null;
@@ -62,16 +60,55 @@ function renderRecommendations(id) {
     }
 }
 
+// Apply the entire next stack together. Zooming a gallery photo holds two locks.
+let scrollLocks = new Set();
+let savedScroll;
+
+function syncScrollLocks(next) {
+    const wasLocked = scrollLocks.size > 0;
+    scrollLocks = next;
+    const locked = scrollLocks.size > 0;
+    if (locked === wasLocked) return;
+
+    if (locked) {
+        savedScroll = { left: window.scrollX, top: window.scrollY, behavior: 'instant' };
+        document.addEventListener('touchmove', preventBackdropPan, { passive: false });
+    } else {
+        document.removeEventListener('touchmove', preventBackdropPan);
+    }
+    document.documentElement.classList.toggle('overlay-open', locked);
+    // Stop any in-progress smooth scroll on entry and restore the same point on exit.
+    window.scrollTo(savedScroll);
+}
+
+// Some touch browsers still pan the document behind a fixed backdrop.
+function preventBackdropPan(event) {
+    if (!scrollLocks.size || event.touches.length !== 1 || !event.cancelable) return;
+    if (!event.target.closest('.modal-card, .gallery-grid')) event.preventDefault();
+}
+
 function showOverlay(overlay) {
+    const galleryZoom = overlay === 'gallery-zoom';
+    const zooming = overlay === 'zoom' || galleryZoom;
+    const galleryOpen = overlay === 'gallery' || galleryZoom;
+    const next = new Set();
+    if (galleryOpen) next.add(gallery);
+    if (zooming) next.add(lightbox);
+    if (overlay === 'sides') next.add(modal);
+    if (overlay === 'list') next.add(listDialog);
+    syncScrollLocks(next);
+
     if ((overlay === 'list') !== listDialog.open) cancelFlights();
     if (overlay === 'list' && !listDialog.open) listDialog.showModal();
     if (overlay !== 'list' && listDialog.open) listDialog.close();
     positionUndo();
     if (overlay === 'sides') renderRecommendations(current.itemId);
     modal.style.display = overlay === 'sides' ? 'flex' : 'none';
-    const galleryZoom = overlay === 'gallery-zoom';
-    toggleGallery(overlay === 'gallery' || galleryZoom, galleryZoom);
-    const zooming = overlay === 'zoom' || galleryZoom;
+    if (overlay === 'sides') {
+        modal.querySelector('.modal-card').scrollTop = 0;
+        modal.querySelector('.close-modal').focus({ preventScroll: true });
+    }
+    toggleGallery(galleryOpen, galleryZoom);
     lightbox.style.display = zooming ? 'flex' : 'none';
     if (zooming) {
         const zoom = document.getElementById('lightbox-img');
@@ -84,7 +121,7 @@ function showOverlay(overlay) {
         }
         zoom.src = photo.src;
         zoom.alt = photo.alt;
-        if (galleryZoom) lightbox.querySelector('.close-modal').focus({ preventScroll: true });
+        lightbox.querySelector('.close-modal').focus({ preventScroll: true });
     }
 }
 
@@ -182,7 +219,16 @@ export function bindModals(readLanguage, returnToList) {
             if (current?.itemId) renderDetail(current.itemId);
             else returnToList();
         }
+        const hadOverlay = scrollLocks.size > 0;
         showOverlay(current?.view);
+        if (hadOverlay && !scrollLocks.size && previous?.itemId === current?.itemId) {
+            // History can restore an older scroll offset after popstate has finished.
+            const destination = current;
+            const position = savedScroll;
+            requestAnimationFrame(() => {
+                if (current === destination && !scrollLocks.size) window.scrollTo(position);
+            });
+        }
     }
     window.addEventListener('popstate', event => restore(event.state));
     if (history.state?.view) restore(history.state);

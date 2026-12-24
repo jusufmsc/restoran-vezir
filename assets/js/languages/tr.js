@@ -112,6 +112,8 @@ export const items = {
 };
 
 export const labels = {
+    pageTitle: "Restoran Vezir - Menü",
+    country: "Bosna-Hersek",
     free: "Ücretsiz",
     galleryTitle: "Mutfağımızdan",
     galleryAll: "Tümünü gör",

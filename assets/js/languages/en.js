@@ -112,6 +112,8 @@ export const items = {
 };
 
 export const labels = {
+    pageTitle: "Restoran Vezir - Menu",
+    country: "Bosnia and Herzegovina",
     free: "Free",
     galleryTitle: "From our kitchen",
     galleryAll: "View all",

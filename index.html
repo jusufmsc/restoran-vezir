@@ -93,7 +93,7 @@
     <!-- Pop-up Modal za Preporuke Priloga -->
     <div id="recommendation-modal" class="modal-overlay">
         <div class="modal-card">
-            <span class="close-modal">&times;</span>
+            <button type="button" class="close-modal" aria-label="Zatvori">&times;</button>
             <h3 id="modal-title">Najčešće naručivano uz ovo</h3>
             <p id="modal-sub">Kliknite na dodatak za više detalja:</p>
             <div class="side-options"></div>
@@ -143,8 +143,8 @@
         </div>
         <div class="footer-contact">
             <h4 id="contact-title">Kontakt & Lokacija</h4>
-            <p>📍 Irfana Ljubijankića 66, Bihać, Bosna i Hercegovina</p>
-            <p>📞 <a href="tel:+38761368367" class="phone-link">+387 61 368 367</a></p>
+            <p>📍 <bdi dir="ltr">Irfana Ljubijankića 66, Bihać</bdi>, <span id="address-country">Bosna i Hercegovina</span></p>
+            <p>📞 <a href="tel:+38761368367" class="phone-link"><bdi dir="ltr">+387 61 368 367</bdi></a></p>
         </div>
         <div class="footer-section">
             <h4 id="social-title">Pratite Nas</h4>
@@ -229,7 +229,8 @@
             const root = document.documentElement;
             const events = new AbortController();
             const options = { signal: events.signal, passive: true };
-            const fallback = setTimeout(finish, 1800);
+            const HERO_TIMEOUT_MS = 1800;
+            const fallback = setTimeout(finish, HERO_TIMEOUT_MS);
             function finish() {
                 clearTimeout(fallback);
                 events.abort();
