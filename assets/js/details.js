@@ -1,3 +1,5 @@
+import { setPhoto } from './photo.js';
+import { images } from './data/images.js';
 import { positionAnnouncements } from './announce.js';
 import { formatPrice } from './data/price.js';
 import { createAddButton, initList } from './estimate.js';
@@ -111,7 +113,16 @@ function showOverlay(overlay, trigger) {
         const photo = source?.querySelector('img');
         if (!photo) return requestBack();
         const zoom = document.getElementById('lightbox-img');
-        zoom.src = photo.src;
+        const src = source.dataset.src;
+        const info = images[src];
+        if (info) {
+            zoom.width = info.width;
+            zoom.height = info.height;
+        } else {
+            zoom.removeAttribute('width');
+            zoom.removeAttribute('height');
+        }
+        setPhoto(zoom, src, '90vw');
         zoom.alt = photo.alt;
         openDialog(lightbox, source);
     }
@@ -251,7 +262,12 @@ function element(tag, className, text) {
 
 function detailPhoto(item, labels) {
     const image = document.createElement('img');
+    image.decoding = 'async';
+    image.width = 180;
+    image.height = 140;
     function logo() {
+        image.removeAttribute('srcset');
+        image.removeAttribute('sizes');
         const box = element('div', 'detail-image-box');
         image.alt = labels.logoAlt;
         image.src = './assets/images/logo.webp';
@@ -268,7 +284,8 @@ function detailPhoto(item, labels) {
     button.addEventListener('click', () => openOverlay('zoom'));
     image.alt = item.name;
     image.addEventListener('error', () => button.replaceWith(logo()), { once: true });
-    image.src = item.img;
+    button.dataset.src = item.img;
+    setPhoto(image, item.img, '(max-width: 768px) 90vw, 180px');
     button.append(image, element('span', 'zoom-hint', labels.zoomHint));
     return button;
 }

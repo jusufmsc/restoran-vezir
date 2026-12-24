@@ -286,6 +286,9 @@ body {
 }
 
 .menu-toolbar {
+    --search-width: min(65%, 560px);
+    --direction: 1;
+    overflow: clip;
     display: flex;
     align-items: center;
     position: sticky;
@@ -296,11 +299,19 @@ body {
     margin-block-end: 20px;
 }
 
+[dir="rtl"] .menu-toolbar { --direction: -1; }
+
 .categories-nav {
+    margin-inline-start: 46px;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     flex: 1 1 0%;
     min-inline-size: 0;
     overflow-x: auto;
     scrollbar-width: none;
+}
+
+@media (min-width: 769px) {
+    .search-box.expanded + .categories-nav { margin-inline-end: var(--slide-distance); }
 }
 
 .categories-nav::-webkit-scrollbar { display: none; }
@@ -339,8 +350,7 @@ body {
     inset-inline-start: 0;
     border-radius: 999px;
     pointer-events: none;
-    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-                width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .active-pill {
@@ -356,8 +366,8 @@ body {
         display: block;
         background: var(--search-focus-shadow);
         opacity: 0;
-        transition-property: transform, width, opacity;
-        transition-duration: 320ms, 320ms, 160ms;
+        transition-property: transform, opacity;
+        transition-duration: 320ms, 160ms;
     }
     .hover-pill.visible { opacity: 1; }
 }
@@ -630,6 +640,8 @@ dialog::backdrop { background: var(--modal-backdrop); }
 }
 
 .lightbox-content {
+    width: auto;
+    height: auto;
     max-width: 90%;
     max-height: 80%;
     border-radius: 10px;
@@ -802,6 +814,15 @@ html.overlay-open {
     box-shadow: 0 4px 15px var(--card-shadow);
 }
 
+#rating-title, #list-title, #modal-title { font-size: 1.17em; }
+#rating-note { color: var(--muted-text); font-size: 0.85rem; }
+.rating-fill {
+    display: inline-block;
+    font-family: monospace;
+    background: linear-gradient(to right, var(--gold) 86%, var(--control-border) 86%);
+    background-clip: text;
+    color: transparent;
+}
 .stars { font-size: 1.2rem; margin: 10px 0; color: var(--details-link); }
 
 .google-btn {
@@ -828,7 +849,7 @@ html.overlay-open {
     font-size: 0.9rem;
 }
 
-.site-footer h4 { color: var(--gold-highlight); margin-bottom: 10px; }
+.site-footer h2 { font-size: 1em; color: var(--gold-highlight); margin-bottom: 10px; }
 
 .social-links {
     display: flex;
@@ -848,8 +869,7 @@ html.overlay-open {
     transition: opacity 0.2s ease;
 }
 
-.social-link i {
-    font-size: 1.1rem;
+.social-link svg {
     color: var(--gold-highlight);
 }
 
@@ -857,18 +877,27 @@ html.overlay-open {
     display: flex;
     align-items: center;
     flex: none;
-    inline-size: 46px;
+    position: absolute;
+    inset-inline-start: 0;
+    z-index: 1;
+    inline-size: var(--search-width);
+    clip-path: inset(0 calc(100% - 46px) 0 0 round 23px);
     overflow: hidden;
     overflow: clip;
     border: 1px solid var(--control-border);
     border-radius: 999px;
     background: var(--white);
     box-shadow: 0 2px 8px var(--card-shadow);
-    transition: inline-size 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transition: clip-path 320ms cubic-bezier(0.22, 1, 0.36, 1),
                 border-color 160ms, box-shadow 160ms;
 }
 
-.search-box.expanded { inline-size: min(65%, 560px); }
+[dir="rtl"] .search-box:not(.expanded) { clip-path: inset(0 0 0 calc(100% - 46px) round 23px); }
+.search-box:not(.expanded) #search-toggle { box-shadow: 0 0 0 1px var(--control-border); }
+.search-box.expanded { clip-path: inset(0 0 0 0 round 23px); }
+.search-box.expanded + .categories-nav {
+    transform: translateX(calc(var(--direction) * var(--slide-distance, 0px)));
+}
 
 .search-box:focus-within {
     border-color: var(--burgundy);
@@ -925,10 +954,10 @@ html.overlay-open {
         font-size: 0.88rem;
     }
 
-    .search-box.expanded { inline-size: 100%; }
+    .menu-toolbar { --search-width: 100%; }
     .search-box.expanded + .categories-nav {
         visibility: hidden;
-        transition: visibility 0s 320ms;
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 320ms;
     }
 
     .detail-view { flex-direction: column; }

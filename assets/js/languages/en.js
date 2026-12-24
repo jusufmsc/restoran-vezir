@@ -112,6 +112,8 @@ export const items = {
 };
 
 export const labels = {
+    metaDescription: "Browse the menu, prices, food photos and opening hours for Restoran Vezir in Bihać.",
+    ratingNote: "Rating snapshot. See Google Maps for the latest rating.",
     pageTitle: "Restoran Vezir - Menu",
     country: "Bosnia and Herzegovina",
     free: "Free",

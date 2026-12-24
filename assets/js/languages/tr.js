@@ -112,6 +112,8 @@ export const items = {
 };
 
 export const labels = {
+    metaDescription: "Bihać’taki Restoran Vezir’in menüsüne, fiyatlarına, yemek fotoğraflarına ve çalışma saatlerine göz atın.",
+    ratingNote: "Bu puan otomatik güncellenmez. Güncel puan için Google Haritalar’a bakın.",
     pageTitle: "Restoran Vezir - Menü",
     country: "Bosna-Hersek",
     free: "Ücretsiz",

@@ -1,3 +1,4 @@
+import { setPhoto } from './photo.js';
 import { createSearchIndex } from './search.js';
 import { categories } from './data/catalog.js';
 import { formatPrice } from './data/price.js';
@@ -25,7 +26,8 @@ function appendItem(parent, item, { code, labels }, open, categoryName) {
         photo.alt = '';
         photo.loading = 'lazy';
         photo.addEventListener('error', () => photo.remove(), { once: true });
-        photo.src = item.img;
+        photo.width = photo.height = 56;
+        setPhoto(photo, item.img, '56px', 600);
         row.prepend(photo);
     }
     if (categoryName) {

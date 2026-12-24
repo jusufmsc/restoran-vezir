@@ -5,6 +5,10 @@ export function localize({ code, menu, labels: t }) {
     document.documentElement.lang = code;
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     document.title = t.pageTitle;
+    document.querySelector('meta[name="description"]').content = t.metaDescription;
+    document.querySelector('meta[property="og:description"]').content = t.metaDescription;
+    document.querySelector('meta[property="og:title"]').content = t.pageTitle;
+    document.getElementById('rating-note').textContent = t.ratingNote;
     document.getElementById('address-country').textContent = t.country;
     document.querySelector('#recommendation-modal .close-modal').setAttribute('aria-label', t.galleryClose);
     document.getElementById('list-label').textContent = t.listTitle;

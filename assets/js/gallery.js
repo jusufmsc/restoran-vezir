@@ -1,3 +1,4 @@
+import { setPhoto } from './photo.js';
 import { openGallery, zoomGalleryPhoto } from './details.js';
 
 const MIN_CARDS_PER_GROUP = 8;
@@ -66,8 +67,7 @@ function card(src, interactive) {
     image.width = 320;
     image.height = 240;
     image.loading = 'lazy';
-    image.decoding = 'async';
-    image.src = src;
+    setPhoto(image, src, interactive ? '(max-width: 600px) 42vw, 220px' : 'clamp(140px, 22vw, 210px)', 600);
     tile.append(image);
     return tile;
 }
@@ -100,7 +100,26 @@ function renderGallery() {
 
 function removeBrokenPhoto(event) {
     const button = event.target.closest('.gallery-card');
-    if (button && photos.delete(button.dataset.src)) renderGallery();
+    if (!button || !photos.delete(button.dataset.src)) return;
+    const focused = grid.contains(document.activeElement) && document.activeElement.dataset.src === button.dataset.src;
+    for (const tile of document.querySelectorAll('.gallery-card')) {
+        if (tile.dataset.src === button.dataset.src) tile.remove();
+    }
+    if (focused) document.querySelector('#gallery-modal .close-modal').focus();
+    section.hidden = !photos.size;
+    if (!photos.size) return;
+    for (const group of track.children) {
+        // Refill short loops without replacing surviving cards or their listeners.
+        const originals = [...group.children].slice(0, photos.size);
+        while (group.childElementCount < MIN_CARDS_PER_GROUP) {
+            for (const tile of originals) {
+                const clone = tile.cloneNode(true);
+                clone.setAttribute('aria-hidden', 'true');
+                group.append(clone);
+            }
+        }
+    }
+    track.style.animationDuration = track.firstElementChild.childElementCount * SECONDS_PER_CARD + 's';
 }
 
 export async function initGallery() {
@@ -117,16 +136,20 @@ export async function initGallery() {
 
     try {
         const response = await fetch('./assets/data/gallery.json');
-        if (!response.ok) return;
+        if (!response.ok) throw Error('HTTP ' + response.status);
         const entries = await response.json();
-        if (!Array.isArray(entries)) return;
+        if (!Array.isArray(entries)) throw Error('Expected an array');
         for (const entry of entries) {
             const src = entry?.src;
-            if (typeof src !== 'string' || !/^\.\/assets\/images\/(?:gallery\/)?[^/\\?#]+\.(webp|jpe?g|png)$/i.test(src)) continue;
+            if (typeof src !== 'string' || !/^\.\/assets\/images\/(?:gallery\/)?[^/\\?#]+\.(webp|jpe?g|png)$/i.test(src) ||
+                ['alt', 'name'].some(key => entry[key] != null && typeof entry[key] !== 'string')) {
+                console.warn('Invalid gallery.json entry', entry);
+                continue;
+            }
             photos.set(src, entry);
         }
-    } catch {
-        // The menu remains usable when the optional manifest is offline or invalid.
+    } catch (error) {
+        console.warn('Could not load gallery.json', error);
         return;
     }
     if (labels) renderGallery();

@@ -112,6 +112,8 @@ export const items = {
 };
 
 export const labels = {
+    metaDescription: "Pregledajte meni restorana Vezir u Bihaću, cijene, fotografije jela i radno vrijeme.",
+    ratingNote: "Referentna ocjena. Aktuelnu ocjenu pogledajte na Google Maps.",
     pageTitle: "Restoran Vezir - Meni",
     country: "Bosna i Hercegovina",
     free: "Gratis",

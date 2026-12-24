@@ -3,6 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pregledajte meni restorana Vezir u Bihaću, cijene, fotografije jela i radno vrijeme.">
+    <link rel="canonical" href="https://jusufmsc.github.io/restoran-vezir/">
+    <meta property="og:title" content="Restoran Vezir - Meni">
+    <meta property="og:description" content="Pregledajte meni restorana Vezir u Bihaću, cijene, fotografije jela i radno vrijeme.">
+    <meta property="og:image" content="https://jusufmsc.github.io/restoran-vezir/assets/images/pozadina.webp">
+    <meta property="og:url" content="https://jusufmsc.github.io/restoran-vezir/">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="icon" href="./assets/images/logo.webp">
     <link rel="preload" as="image" href="./assets/images/logo.webp">
     <link rel="preload" as="image" href="./assets/images/pozadina.webp">
@@ -10,7 +19,6 @@
     <link rel="stylesheet" href="./assets/css/theme.css">
     <link rel="stylesheet" href="./assets/css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <script>
         // Start before first paint, independently of the menu module.
@@ -128,7 +136,7 @@
     <dialog id="recommendation-modal" class="modal-overlay" aria-labelledby="modal-title" aria-describedby="modal-sub">
         <div class="modal-card">
             <button type="button" class="close-modal" aria-label="Zatvori" autofocus>&times;</button>
-            <h3 id="modal-title">Najčešće naručivano uz ovo</h3>
+            <h2 id="modal-title">Najčešće naručivano uz ovo</h2>
             <p id="modal-sub">Kliknite na dodatak za više detalja:</p>
             <div class="side-options"></div>
         </div>
@@ -137,7 +145,7 @@
     <!-- Modal za zumiranje slike -->
     <dialog id="image-lightbox" class="modal-overlay" aria-labelledby="lightbox-img">
         <button type="button" class="close-modal" aria-label="Zatvori" autofocus>&times;</button>
-        <img id="lightbox-img" class="lightbox-content" alt="Slika u velikoj rezoluciji">
+        <img id="lightbox-img" decoding="async" class="lightbox-content" alt="Slika u velikoj rezoluciji">
     </dialog>
 
     <dialog id="gallery-modal" class="modal-overlay" aria-labelledby="gallery-heading">
@@ -165,34 +173,35 @@
 
     <!-- Sekcija Ocjena -->
     <section class="rating-section">
-        <h3 id="rating-title">Ostavite Vašu Ocjenu</h3>
+        <h2 id="rating-title">Ostavite Vašu Ocjenu</h2>
         <p id="rating-sub">Vaše mišljenje nam je izuzetno važno!</p>
         <div class="rating-box">
             <span id="lbl-overall">Trenutna ocjena:</span>
-            <div class="stars"><span aria-hidden="true">⭐⭐⭐⭐⭐</span> <strong>4.3/5.0</strong></div>
-            <a href="https://www.google.com/maps/place/%C4%86evabd%C5%BEinica+Vezir/@44.8205925,15.8636139,16z/data=!4m8!3m7!1s0x476141838ee9f437:0xccebc1381cb7003b!8m2!3d44.8195497!4d15.863024!9m1!1b1!16s%2Fg%2F11q_2xkb_2?entry=ttu&g_ep=EgoyMDI2MTAxMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="google-btn" id="btn-google">Ostavi ocjenu na Google-u</a>
+            <div class="stars"><span class="rating-fill" dir="ltr" aria-hidden="true">★★★★★</span> <strong>4.3 / 5</strong></div>
+            <p id="rating-note">Referentna ocjena. Aktuelnu ocjenu pogledajte na Google Maps.</p>
+            <a href="https://www.google.com/maps/place/%C4%86evabd%C5%BEinica+Vezir/@44.8205925,15.8636139,16z/data=!4m8!3m7!1s0x476141838ee9f437:0xccebc1381cb7003b!8m2!3d44.8195497!4d15.863024!9m1!1b1!16s%2Fg%2F11q_2xkb_2?entry=ttu&g_ep=EgoyMDI2MTAxMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="google-btn" id="btn-google">Ostavi ocjenu na Google-u</a>
         </div>
     </section>
 
     <!-- Footer O Nama / Kontakt -->
     <footer class="site-footer">
         <div class="footer-info">
-            <h4 id="about-title">O Nama</h4>
+            <h2 id="about-title">O Nama</h2>
             <p id="about-text">Restoran Vezir - Mjesto gdje tradicija susreće kvalitet. Vrhunski roštiljski i tradicionalni specijaliteti od halal mesa.</p>
         </div>
         <div class="footer-contact">
-            <h4 id="contact-title">Kontakt & Lokacija</h4>
+            <h2 id="contact-title">Kontakt & Lokacija</h2>
             <p>📍 <bdi dir="ltr">Irfana Ljubijankića 66, Bihać</bdi>, <span id="address-country">Bosna i Hercegovina</span></p>
             <p>📞 <a href="tel:+38761368367" class="phone-link"><bdi dir="ltr">+387 61 368 367</bdi></a></p>
         </div>
         <div class="footer-section">
-            <h4 id="social-title">Pratite Nas</h4>
+            <h2 id="social-title">Pratite Nas</h2>
             <div class="social-links">
-                <a href="https://www.facebook.com/cevabdzinicavezirbihac/?locale=hr_HR" target="_blank" class="social-link">
-                    <i class="fab fa-facebook-f"></i> Facebook
+                <a href="https://www.facebook.com/cevabdzinicavezirbihac/?locale=hr_HR" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 22V13h3l.6-4H14V7q0-2 2-2h2V1h-3q-5 0-5 6v2H7v4h3v9z"/></svg> Facebook
                 </a>
-                <a href="https://www.instagram.com/restoran_i_cevabdzinica_vezir/" target="_blank" class="social-link">
-                    <i class="fab fa-instagram"></i> Instagram
+                <a href="https://www.instagram.com/restoran_i_cevabdzinica_vezir/" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="5"/><circle cx="18" cy="6" r=".5"/></svg> Instagram
                 </a>
             </div>
         </div>
@@ -211,7 +220,7 @@
     </button>
 
     <dialog id="list-modal" class="modal-card" aria-labelledby="list-title">
-        <h3 id="list-title"></h3>
+        <h2 id="list-title"></h2>
         <button id="list-close" type="button" class="close-modal" autofocus>&times;</button>
         <div id="list-lines"></div>
         <p class="list-summary">

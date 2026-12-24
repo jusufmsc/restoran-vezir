@@ -112,6 +112,8 @@ export const items = {
 };
 
 export const labels = {
+    metaDescription: "تصفّح قائمة مطعم فيزير في بيهاتش والأسعار وصور الأطباق وساعات العمل.",
+    ratingNote: "التقييم المعروض ثابت. راجع خرائط Google للاطلاع على التقييم الحالي.",
     pageTitle: "Restoran Vezir - قائمة الطعام",
     country: "البوسنة والهرسك",
     free: "مجاناً",

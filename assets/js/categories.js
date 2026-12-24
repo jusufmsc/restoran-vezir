@@ -7,6 +7,7 @@ const SCROLL_IDLE_MS = 120;
 
 const nav = document.querySelector('.categories-nav');
 const toolbar = document.querySelector('.menu-toolbar');
+const searchBox = toolbar.querySelector('.search-box');
 const track = nav.querySelector('.category-track');
 const activePill = track.querySelector('.active-pill');
 const hoverPill = track.querySelector('.hover-pill');
@@ -35,18 +36,14 @@ export function activeCategory() {
     return active.dataset.category;
 }
 
-function place(pill, button) {
-    // Both rectangles move with the scroller, so scrollLeft cancels out even in RTL.
-    const bounds = track.getBoundingClientRect();
-    const tab = button.getBoundingClientRect();
+function place(pill, tab, bounds) {
+    // Snap the width once and animate only position so rounded ends never stretch.
     const x = document.documentElement.dir === 'rtl' ? tab.right - bounds.right : tab.left - bounds.left;
     pill.style.width = tab.width + 'px';
     pill.style.transform = 'translate3d(' + x + 'px, 0, 0)';
 }
 
-function centerActive() {
-    const bounds = nav.getBoundingClientRect();
-    const tab = active.getBoundingClientRect();
+function centerActive(tab = active.getBoundingClientRect(), bounds = nav.getBoundingClientRect()) {
     nav.scrollBy?.({
         left: tab.left + tab.width / 2 - bounds.left - bounds.width / 2,
         behavior: reduced.matches ? 'instant' : 'smooth',
@@ -54,13 +51,16 @@ function centerActive() {
 }
 
 function activate(button) {
+    const tab = button.getBoundingClientRect();
+    const bounds = track.getBoundingClientRect();
+    const viewport = nav.getBoundingClientRect();
     active.classList.remove('active');
     active.removeAttribute('aria-current');
     active = button;
     active.classList.add('active');
     active.setAttribute('aria-current', 'location');
-    place(activePill, active);
-    centerActive();
+    place(activePill, tab, bounds);
+    centerActive(tab, viewport);
 }
 
 function syncSection() {
@@ -75,12 +75,11 @@ function syncSection() {
     if (button !== active) activate(button);
 }
 
-function observeSections() {
+function observeSections(offset = topBar.offsetHeight + toolbar.offsetHeight) {
     if (typeof IntersectionObserver !== 'function') return;
     observer?.disconnect();
     sections = [...list.querySelectorAll('.menu-category')];
     if (!sections.length) return;
-    const offset = topBar.offsetHeight + toolbar.offsetHeight;
     activationLine = Math.min(innerHeight - 2, offset + ACTIVATION_OFFSET_PX);
     // A thin band below the sticky bars catches crossings in either direction.
     const bottom = innerHeight - activationLine - 1;
@@ -88,17 +87,25 @@ function observeSections() {
         rootMargin: '-' + activationLine + 'px 0px -' + bottom + 'px 0px',
     });
     sections.forEach(section => observer.observe(section));
-    syncSection();
+    requestAnimationFrame(syncSection);
 }
 
 function refreshLayout() {
+    const topHeight = topBar.offsetHeight;
+    const barHeight = toolbar.offsetHeight;
+    const distance = searchBox.getBoundingClientRect().width - parseFloat(getComputedStyle(nav).marginInlineStart);
+    const bounds = track.getBoundingClientRect();
+    const viewport = nav.getBoundingClientRect();
+    const tab = active.getBoundingClientRect();
+    const hover = hovered?.getBoundingClientRect();
     const style = document.documentElement.style;
-    style.setProperty('--top-bar-h', topBar.getBoundingClientRect().height + 'px');
-    style.setProperty('--categories-h', toolbar.getBoundingClientRect().height + 'px');
-    place(activePill, active);
-    if (hovered) place(hoverPill, hovered);
-    centerActive();
-    observeSections();
+    style.setProperty('--top-bar-h', topHeight + 'px');
+    style.setProperty('--categories-h', barHeight + 'px');
+    toolbar.style.setProperty('--slide-distance', distance + 'px');
+    place(activePill, tab, bounds);
+    if (hover) place(hoverPill, hover, bounds);
+    centerActive(tab, viewport);
+    observeSections(topHeight + barHeight);
 }
 
 function resumeSpy() {
@@ -113,7 +120,7 @@ export function initCategories(onSelect) {
         button.addEventListener('pointerenter', event => {
             if (!finePointer.matches || event.pointerType === 'touch') return;
             hovered = button;
-            place(hoverPill, button);
+            place(hoverPill, button.getBoundingClientRect(), track.getBoundingClientRect());
             hoverPill.classList.add('visible');
         });
         button.addEventListener('click', () => {
@@ -143,7 +150,7 @@ export function initCategories(onSelect) {
     }, { passive: true });
 
     if (typeof MutationObserver === 'function') {
-        new MutationObserver(observeSections).observe(list, { childList: true });
+        new MutationObserver(() => observeSections()).observe(list, { childList: true });
         new MutationObserver(refreshLayout).observe(track, { childList: true, characterData: true, subtree: true });
     }
     if (typeof ResizeObserver === 'function') {
@@ -152,7 +159,7 @@ export function initCategories(onSelect) {
     }
     // The scroller changes width during expansion. Recenter once it settles.
     toolbar.addEventListener('transitionend', event => {
-        if (event.target.classList.contains('search-box') && /^(inline-size|width)$/.test(event.propertyName)) {
+        if (event.target.classList.contains('search-box') && event.propertyName === 'clip-path') {
             centerActive();
         }
     });
