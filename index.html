@@ -21,38 +21,6 @@
     </script>
 </head>
 <body>
-    <script>
-        // Run before first paint, independently of module and image downloads.
-        // Append ?replay=1 to preview the entrance again in this tab.
-        (() => {
-            const motion = matchMedia('(prefers-reduced-motion: reduce)');
-            if (motion.matches || location.hash || window.scrollY) return;
-            const replay = new URLSearchParams(location.search).get('replay') === '1';
-            try {
-                if (!replay && sessionStorage.getItem('vezir.heroSeen')) return;
-                sessionStorage.setItem('vezir.heroSeen', '1');
-            } catch { /* Storage is optional in QR scanner browsers. */ }
-
-            const root = document.documentElement;
-            const events = new AbortController();
-            const options = { signal: events.signal, passive: true };
-            const fallback = setTimeout(finish, 1800);
-            function finish() {
-                clearTimeout(fallback);
-                events.abort();
-                root.classList.remove('hero-reveal');
-            }
-            for (const type of ['pointerdown', 'keydown', 'scroll', 'wheel', 'pagehide']) {
-                window.addEventListener(type, finish, options);
-            }
-            motion.addEventListener('change', finish, options);
-            document.addEventListener('animationend', event => {
-                if (event.animationName === 'hero-settle' && event.target.id === 'btn-scroll') finish();
-            }, options);
-            root.classList.add('hero-reveal');
-        })();
-    </script>
-
     <!-- Jezici u vrhu -->
     <header class="top-bar">
         <div id="open-status" class="status-badge">
@@ -65,6 +33,10 @@
             <button class="lang-btn" data-lang="en">EN</button>
             <button class="lang-btn" data-lang="tr">TR</button>
             <button class="lang-btn" data-lang="ar">AR</button>
+        </div>
+        <div id="language-notice" role="status" hidden style="flex-basis:100%;color:var(--white);text-align:center">
+            <span id="language-message"></span>
+            <button type="button" id="language-retry" class="lang-btn"></button>
         </div>
     </header>
 
@@ -104,7 +76,7 @@
                     <span class="category-pill hover-pill" aria-hidden="true"></span>
                     <span class="category-pill active-pill" aria-hidden="true"></span>
                     <button class="cat-btn active" id="btn-pica">Pića</button>
-                    <button class="cat-btn" id="btn-supe">Kuhana Jela & Supe</button>
+                    <button class="cat-btn" id="btn-supe">Supe</button>
                     <button class="cat-btn" id="btn-cevapi">Ćevapi</button>
                     <button class="cat-btn" id="btn-ostala">Ostala jela</button>
                     <button class="cat-btn" id="btn-piletina">Pileći Specijaliteti</button>
@@ -120,7 +92,11 @@
             <section class="menu-display">
                 <h3 id="active-category-name" class="active-category-title">Pića</h3>
                 <div id="items-container" class="items-list">
-                    <!-- Dinamički sadržaj učitava JS -->
+                    <noscript>
+                        <p>Za prikaz menija uključite JavaScript i ponovo učitajte stranicu.</p>
+                        <p>Restoran Vezir, Irfana Ljubijankića 66, Bihać, Bosna i Hercegovina</p>
+                        <p>Telefon <a href="tel:+38761368367">+387 61 368 367</a></p>
+                    </noscript>
                 </div>
             </section>
         </div>
@@ -233,6 +209,61 @@
         </div>
     </div>
 
-    <script type="module" src="./assets/js/main.js"></script>
+    <script>
+        // Keep recovery independent of the entire module graph.
+        const menuLoadFailed = error => {
+            console.error(error);
+            const messages = {
+                bs: ['Meni se nije učitao. Provjerite internetsku vezu.', 'Pokušaj ponovo'],
+                en: ['The menu could not load. Check your connection.', 'Retry'],
+                tr: ['Menü yüklenemedi. İnternet bağlantınızı kontrol edin.', 'Tekrar dene'],
+                ar: ['تعذر تحميل القائمة. تحقق من اتصالك بالإنترنت.', 'إعادة المحاولة']
+            };
+            let code = document.documentElement.lang;
+            try { code = localStorage.getItem('vezir.language') || code; } catch {}
+            if (!Object.prototype.hasOwnProperty.call(messages, code)) code = 'bs';
+            const container = document.getElementById('items-container');
+            container.lang = code;
+            container.dir = code === 'ar' ? 'rtl' : 'ltr';
+            const message = document.createElement('p');
+            message.setAttribute('role', 'alert');
+            message.textContent = messages[code][0];
+            const retry = document.createElement('button');
+            retry.className = 'back-btn';
+            retry.textContent = messages[code][1];
+            retry.onclick = () => location.reload();
+            container.textContent = '';
+            container.append(message, retry);
+        };
+
+        import('./assets/js/main.js').then(() => {
+            if (!window.matchMedia || !window.AbortController) return;
+            const motion = matchMedia('(prefers-reduced-motion: reduce)');
+            if (motion.matches || location.hash || window.scrollY) return;
+            const replay = new URLSearchParams(location.search).get('replay') === '1';
+            try {
+                if (!replay && sessionStorage.getItem('vezir.heroSeen')) return;
+                sessionStorage.setItem('vezir.heroSeen', '1');
+            } catch { /* Storage is optional in QR scanner browsers. */ }
+
+            const root = document.documentElement;
+            const events = new AbortController();
+            const options = { signal: events.signal, passive: true };
+            const fallback = setTimeout(finish, 1800);
+            function finish() {
+                clearTimeout(fallback);
+                events.abort();
+                root.classList.remove('hero-reveal');
+            }
+            for (const type of ['pointerdown', 'keydown', 'scroll', 'wheel', 'pagehide']) {
+                window.addEventListener(type, finish, options);
+            }
+            motion.addEventListener?.('change', finish, options);
+            document.addEventListener('animationend', event => {
+                if (event.animationName === 'hero-settle' && event.target.id === 'btn-scroll') finish();
+            }, options);
+            root.classList.add('hero-reveal');
+        }, menuLoadFailed);
+    </script>
 </body>
 </html>

@@ -1,24 +1,37 @@
 import * as bs from './bs.js';
 
-const loaders = new Map([
-    ['en', () => import('./en.js')],
-    ['tr', () => import('./tr.js')],
-    ['ar', () => import('./ar.js')],
+export const defaultLanguage = { code: 'bs', ...bs };
+const modules = new Map([
+    ['en', './en.js'],
+    ['tr', './tr.js'],
+    ['ar', './ar.js'],
 ]);
 
-export async function loadLanguage(code) {
-    const load = loaders.get(code);
-    if (load) {
-        try {
-            const { menu, labels } = await load();
-            if (menu?.items && menu.categories && menu.sideDetails && labels) {
-                return { code, menu, labels: { ...bs.labels, ...labels } };
-            }
-        } catch (error) {
-            console.warn('Language unavailable', code, error);
-        }
+function mergeLabels(defaults, translations) {
+    const result = { ...defaults };
+    for (const [key, value] of Object.entries(defaults)) {
+        const translated = translations?.[key];
+        if (typeof value === 'object') result[key] = mergeLabels(value, translated);
+        else if (typeof translated === 'string' && translated.trim()) result[key] = translated;
     }
-    return { code: 'bs', ...bs };
+    return result;
+}
+
+export async function loadLanguage(code) {
+    const path = modules.get(code);
+    if (!path) return defaultLanguage;
+    try {
+        const { menu, labels } = await import(path);
+        if (!menu?.items || !menu.categories || !menu.sideDetails || !labels) {
+            throw new Error('Invalid language module');
+        }
+        return { code, menu, labels: mergeLabels(bs.labels, labels) };
+    } catch (error) {
+        // Use a fresh module URL on retry, even if the browser cached a failed import.
+        modules.set(code, path.split('?')[0] + '?retry=' + Date.now());
+        console.warn('Language unavailable', code, error);
+        return null;
+    }
 }
 
 const preference = 'vezir.language';

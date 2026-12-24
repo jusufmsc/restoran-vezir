@@ -30,7 +30,7 @@ function place(pill, button) {
 function centerActive() {
     const bounds = nav.getBoundingClientRect();
     const tab = active.getBoundingClientRect();
-    nav.scrollBy({
+    nav.scrollBy?.({
         left: tab.left + tab.width / 2 - bounds.left - bounds.width / 2,
         behavior: reduced.matches ? 'instant' : 'smooth',
     });
@@ -59,6 +59,7 @@ function syncSection() {
 }
 
 function observeSections() {
+    if (typeof IntersectionObserver !== 'function') return;
     observer?.disconnect();
     sections = [...list.querySelectorAll('.menu-category')];
     if (!sections.length) return;
@@ -124,11 +125,15 @@ export function initCategories(onSelect) {
         }
     }, { passive: true });
 
-    new MutationObserver(observeSections).observe(list, { childList: true });
-    new MutationObserver(refreshLayout).observe(track, { childList: true, characterData: true, subtree: true });
-    const resize = new ResizeObserver(refreshLayout);
-    for (const element of [topBar, nav, track, ...buttons]) resize.observe(element, { box: 'border-box' });
+    if (typeof MutationObserver === 'function') {
+        new MutationObserver(observeSections).observe(list, { childList: true });
+        new MutationObserver(refreshLayout).observe(track, { childList: true, characterData: true, subtree: true });
+    }
+    if (typeof ResizeObserver === 'function') {
+        const resize = new ResizeObserver(refreshLayout);
+        for (const element of [topBar, nav, track, ...buttons]) resize.observe(element, { box: 'border-box' });
+    }
     window.addEventListener('resize', refreshLayout);
-    document.fonts.ready.then(refreshLayout);
+    document.fonts?.ready.then(refreshLayout);
     refreshLayout();
 }

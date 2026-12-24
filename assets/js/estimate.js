@@ -335,10 +335,12 @@ export function positionUndo() {
     dialog.style.setProperty('--undo-space', (bar.offsetHeight + undoLayer.offsetHeight + 24) + 'px');
 }
 
-window.addEventListener('resize', positionUndo);
-window.addEventListener('scroll', positionUndo, { passive: true });
-if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(positionUndo);
-    observer.observe(bar);
-    observer.observe(undoLayer);
+export function initUndoLayout() {
+    window.addEventListener('resize', positionUndo);
+    window.addEventListener('scroll', positionUndo, { passive: true });
+    if (typeof ResizeObserver === 'function') {
+        const observer = new ResizeObserver(positionUndo);
+        observer.observe(bar);
+        observer.observe(undoLayer);
+    }
 }

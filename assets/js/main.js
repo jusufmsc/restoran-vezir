@@ -1,22 +1,24 @@
 import { initGallery } from './gallery.js';
 import { activeCategory, initCategories } from './categories.js';
-import { loadLanguage, preferredLanguage, rememberLanguage } from './languages/index.js';
+import { defaultLanguage, loadLanguage, preferredLanguage, rememberLanguage } from './languages/index.js';
 import { localize } from './localize.js';
 import { renderMenu } from './menu.js';
 import { showDetail, bindModals, resetDetails } from './details.js';
-import { updateOpenStatus } from './status.js';
+import { initUndoLayout } from './estimate.js';
+import { startOpenStatus, updateOpenStatus } from './status.js';
 
 const search = document.getElementById('menu-search');
 const clear = document.getElementById('clear-search');
 const toggle = document.getElementById('search-toggle');
 const searchBox = toggle.closest('.search-box');
-let language;
+const notice = document.getElementById('language-notice');
+const retry = document.getElementById('language-retry');
+let language = defaultLanguage;
 let request = 0;
 let searchTimer;
 
 function render() {
     clearTimeout(searchTimer);
-    if (!language) return;
     resetDetails();
     return renderMenu(language, activeCategory(), search.value, (item, key) => {
         window.gtag?.('event', 'detalji_jela', { naziv_jela: item.name, kategorija: key });
@@ -26,17 +28,31 @@ function render() {
 
 async function changeLanguage(code, save = false) {
     const id = ++request;
+    notice.hidden = true;
+    notice.parentElement.style.flexWrap = '';
     const next = await loadLanguage(code);
     if (id !== request) return;
+    if (!next) {
+        document.getElementById('language-message').textContent = language.labels.languageError;
+        retry.textContent = language.labels.retry;
+        retry.onclick = () => changeLanguage(code, save);
+        notice.parentElement.style.flexWrap = 'wrap';
+        notice.hidden = false;
+        return;
+    }
     language = next;
     if (save && next.code === code) {
         rememberLanguage(code);
         window.gtag?.('event', 'promjena_jezika', { odabrani_jezik: code });
     }
     localize(language);
-    updateOpenStatus(language.labels.status);
     render();
+    updateOpenStatus(language.labels.status);
 }
+
+// Render the bundled menu without waiting for network or layout enhancements.
+localize(language);
+render();
 
 document.querySelectorAll('[data-lang]').forEach(button => {
     button.addEventListener('click', () => changeLanguage(button.dataset.lang, true));
@@ -61,7 +77,7 @@ search.addEventListener('input', () => {
     const term = search.value.trim();
     if (!term || count == null) return;
     searchTimer = setTimeout(() => {
-        const params = { search_term: term, result_count: count };
+        const params = { result_count: count, has_results: count > 0 };
         window.gtag?.('event', 'search', params);
         if (!count) window.gtag?.('event', 'search_no_results', params);
     }, 600);
@@ -97,8 +113,8 @@ window.addEventListener('keydown', event => {
 document.getElementById('btn-google').addEventListener('click', () => window.gtag?.('event', 'klik_google_ocjena'));
 document.querySelector('.phone-link').addEventListener('click', () => window.gtag?.('event', 'klik_telefon'));
 
-changeLanguage(preferredLanguage());
+const preferred = preferredLanguage();
+if (preferred !== language.code) changeLanguage(preferred);
+startOpenStatus(() => language.labels.status);
+initUndoLayout();
 initGallery();
-setInterval(() => {
-    if (language) updateOpenStatus(language.labels.status);
-}, 60000);
