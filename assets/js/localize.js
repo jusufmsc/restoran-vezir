@@ -14,6 +14,7 @@ export function localize({ code, menu, labels: t }) {
     localizeList(code, menu, t);
     localizeGallery(menu, t);
     const search = document.getElementById('menu-search');
+    document.getElementById('search-toggle').setAttribute('aria-label', search.disabled ? t.openSearch : t.closeSearch);
     search.placeholder = t.placeholder.replace(/^🔍\s*/, '');
     search.setAttribute('aria-label', search.placeholder);
     document.getElementById('clear-search').setAttribute('aria-label', t.closeSearch);

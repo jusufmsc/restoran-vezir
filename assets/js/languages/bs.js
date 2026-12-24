@@ -119,6 +119,7 @@ export const labels = {
     galleryClose: "Zatvori",
     galleryOpen: "Otvori galeriju",
     galleryZoom: "Povećaj fotografiju",
+    openSearch: "Otvori pretragu",
     closeSearch: "Zatvori pretragu",
     itemRemoved: "Uklonjeno: {name}",
     listCleared: "Lista je ispražnjena",

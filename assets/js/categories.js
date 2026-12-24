@@ -1,6 +1,7 @@
 import { categories } from './data/catalog.js';
 
 const nav = document.querySelector('.categories-nav');
+const toolbar = document.querySelector('.menu-toolbar');
 const track = nav.querySelector('.category-track');
 const activePill = track.querySelector('.active-pill');
 const hoverPill = track.querySelector('.hover-pill');
@@ -74,7 +75,7 @@ function observeSections() {
     observer?.disconnect();
     sections = [...list.querySelectorAll('.menu-category')];
     if (!sections.length) return;
-    const offset = topBar.offsetHeight + nav.offsetHeight;
+    const offset = topBar.offsetHeight + toolbar.offsetHeight;
     activationLine = Math.min(innerHeight - 2, offset + 32);
     // A thin band below the sticky bars catches crossings in either direction.
     const bottom = innerHeight - activationLine - 1;
@@ -88,7 +89,7 @@ function observeSections() {
 function refreshLayout() {
     const style = document.documentElement.style;
     style.setProperty('--top-bar-h', topBar.getBoundingClientRect().height + 'px');
-    style.setProperty('--categories-h', nav.getBoundingClientRect().height + 'px');
+    style.setProperty('--categories-h', toolbar.getBoundingClientRect().height + 'px');
     place(activePill, active);
     if (hovered) place(hoverPill, hovered);
     centerActive();
@@ -142,8 +143,14 @@ export function initCategories(onSelect) {
     }
     if (typeof ResizeObserver === 'function') {
         const resize = new ResizeObserver(refreshLayout);
-        for (const element of [topBar, nav, track, ...buttons]) resize.observe(element, { box: 'border-box' });
+        for (const element of [topBar, toolbar, track, ...buttons]) resize.observe(element, { box: 'border-box' });
     }
+    // The scroller changes width during expansion. Recenter once it settles.
+    toolbar.addEventListener('transitionend', event => {
+        if (event.target.classList.contains('search-box') && /^(inline-size|width)$/.test(event.propertyName)) {
+            centerActive();
+        }
+    });
     window.addEventListener('resize', refreshLayout);
     document.fonts?.ready.then(refreshLayout);
     refreshLayout();

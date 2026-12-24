@@ -119,6 +119,7 @@ export const labels = {
     galleryClose: "Close",
     galleryOpen: "Open gallery",
     galleryZoom: "Enlarge photo",
+    openSearch: "Open search",
     closeSearch: "Close search",
     itemRemoved: "Removed {name}",
     listCleared: "List cleared",

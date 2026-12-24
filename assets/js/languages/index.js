@@ -18,9 +18,16 @@ function mergeLabels(defaults, translations) {
     return result;
 }
 
-export async function loadLanguage(code) {
+const loading = new Map();
+
+export function loadLanguage(code) {
+    if (!modules.has(code)) return Promise.resolve(defaultLanguage);
+    if (!loading.has(code)) loading.set(code, importLanguage(code));
+    return loading.get(code);
+}
+
+async function importLanguage(code) {
     const path = modules.get(code);
-    if (!path) return defaultLanguage;
     try {
         const translations = await import(path);
         if (!translations.items || !translations.labels) {
@@ -33,6 +40,7 @@ export async function loadLanguage(code) {
         };
     } catch (error) {
         // Use a fresh module URL on retry, even if the browser cached a failed import.
+        loading.delete(code);
         modules.set(code, path.split('?')[0] + '?retry=' + Date.now());
         console.warn('Language unavailable', code, error);
         return null;

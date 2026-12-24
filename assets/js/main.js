@@ -2,10 +2,14 @@ import { initGallery } from './gallery.js';
 import { activeCategory, initCategories } from './categories.js';
 import { defaultLanguage, loadLanguage, preferredLanguage, rememberLanguage } from './languages/index.js';
 import { localize } from './localize.js';
-import { renderMenu } from './menu.js';
+import { renderMenu, searchIndex } from './menu.js';
 import { showDetail, bindModals, resetDetails, refreshDetail } from './details.js';
 import { startOpenStatus, updateOpenStatus } from './status.js';
+import { setUndoObscured } from './estimate/undo.js';
 
+const SEARCH_DEBOUNCE_MS = 120;
+const ANALYTICS_DELAY_MS = 600;
+const KEYBOARD_SHRINK_PX = 120;
 const search = document.getElementById('menu-search');
 const clear = document.getElementById('clear-search');
 const toggle = document.getElementById('search-toggle');
@@ -15,10 +19,19 @@ const retry = document.getElementById('language-retry');
 let language = defaultLanguage;
 let request = 0;
 let searchTimer;
+let analyticsTimer;
+let composing = false;
+
+function cancelSearch() {
+    clearTimeout(searchTimer);
+    clearTimeout(analyticsTimer);
+    searchTimer = null;
+}
 
 function render() {
-    clearTimeout(searchTimer);
+    cancelSearch();
     return renderMenu(language, activeCategory(), search.value, item => {
+        cancelSearch();
         window.gtag?.('event', 'detalji_jela', { naziv_jela: item.name, kategorija: item.category });
         showDetail(item.id);
     });
@@ -38,18 +51,20 @@ async function changeLanguage(code, save = false) {
         notice.hidden = false;
         return;
     }
+    searchIndex.addLanguage(next);
     language = next;
     if (save && next.code === code) {
         rememberLanguage(code);
         window.gtag?.('event', 'promjena_jezika', { odabrani_jezik: code });
     }
     localize(language);
-    clearTimeout(searchTimer);
+    cancelSearch();
     if (!refreshDetail()) render();
     updateOpenStatus(language.labels.status);
 }
 
 // Render the bundled menu without waiting for network or layout enhancements.
+searchIndex.addLanguage(language);
 localize(language);
 render();
 
@@ -67,33 +82,74 @@ initCategories((category, scrollToCategory) => {
     window.gtag?.('event', 'klik_kategorija', { kategorija: category, jezik: document.documentElement.lang });
 });
 
-search.addEventListener('input', () => {
+function applySearch() {
     resetDetails();
     const count = render();
-    const term = search.value.trim();
-    if (!term || count == null) return;
-    searchTimer = setTimeout(() => {
+    // A deep scroll position can otherwise leave the first matches above the viewport.
+    document.querySelector('.menu-display').scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (!search.value.trim()) return;
+    analyticsTimer = setTimeout(() => {
         const params = { result_count: count, has_results: count > 0 };
         window.gtag?.('event', 'search', params);
         if (!count) window.gtag?.('event', 'search_no_results', params);
-    }, 600);
+    }, ANALYTICS_DELAY_MS);
+}
+
+function scheduleSearch() {
+    cancelSearch();
+    if (composing) return;
+    if (!search.value.trim()) applySearch();
+    else searchTimer = setTimeout(applySearch, SEARCH_DEBOUNCE_MS);
+}
+
+search.addEventListener('input', scheduleSearch);
+search.addEventListener('compositionstart', () => {
+    composing = true;
+    cancelSearch();
 });
+search.addEventListener('compositionend', () => {
+    composing = false;
+    if (!search.disabled) scheduleSearch();
+});
+
 function setSearchOpen(open, returnFocus = true) {
     searchBox.classList.toggle('expanded', open);
     toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? language.labels.closeSearch : language.labels.openSearch);
     search.disabled = clear.disabled = !open;
     if (open) {
-        search.focus();
+        search.focus({ preventScroll: true });
     } else {
         const hadFilter = search.value.trim() !== '';
         search.value = '';
-        if (hadFilter) {
-            resetDetails();
-            render();
-        }
+        composing = false;
+        cancelSearch();
+        if (hadFilter) applySearch();
+        syncKeyboard();
         if (returnFocus) toggle.focus({ preventScroll: true });
     }
 }
+
+const viewport = window.visualViewport;
+let initialHeight = 0;
+
+function syncKeyboard() {
+    const focused = !search.disabled && document.activeElement === search;
+    const height = viewport?.height ?? window.innerHeight;
+    const shrink = Math.max(initialHeight, window.innerHeight) - height;
+    const obscured = focused && shrink >= KEYBOARD_SHRINK_PX;
+    document.documentElement.classList.toggle('search-keyboard', obscured);
+    setUndoObscured(obscured);
+}
+
+search.addEventListener('focus', () => {
+    initialHeight = viewport?.height ?? window.innerHeight;
+    syncKeyboard();
+});
+search.addEventListener('blur', syncKeyboard);
+viewport?.addEventListener('resize', syncKeyboard);
+viewport?.addEventListener('scroll', syncKeyboard);
+if (!viewport) window.addEventListener('resize', syncKeyboard);
 
 toggle.addEventListener('click', () => setSearchOpen(search.disabled));
 clear.addEventListener('click', () => setSearchOpen(false));
@@ -103,16 +159,30 @@ document.addEventListener('click', event => {
     }
 });
 bindModals(() => language, render);
-window.addEventListener('keydown', event => {
+function escapeSearch(event) {
     if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing && !event.repeat && !search.disabled) {
         event.preventDefault();
+        event.stopPropagation();
         setSearchOpen(false);
     }
-});
+}
+searchBox.addEventListener('keydown', escapeSearch);
+window.addEventListener('keydown', escapeSearch);
 document.getElementById('btn-google').addEventListener('click', () => window.gtag?.('event', 'klik_google_ocjena'));
 document.querySelector('.phone-link').addEventListener('click', () => window.gtag?.('event', 'klik_telefon'));
 
 const preferred = preferredLanguage();
 if (preferred !== language.code) changeLanguage(preferred);
+// Build the multilingual index after first render. A failed translation can be retried.
+for (const button of document.querySelectorAll('[data-lang]')) {
+    if (button.dataset.lang === defaultLanguage.code) continue;
+    loadLanguage(button.dataset.lang).then(loaded => {
+        if (!loaded) return;
+        searchIndex.addLanguage(loaded);
+        if (search.value.trim() && !composing && searchTimer == null && !document.querySelector('.detail-view')) {
+            render();
+        }
+    });
+}
 startOpenStatus(() => language.labels.status);
 initGallery();

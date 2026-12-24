@@ -7,7 +7,7 @@ I built this online restaurant menu independently as a solo project to practice 
 ## What customers can do
 
 - Browse 81 menu entries in each of four languages, Bosnian, English, Turkish and Arabic. Arabic automatically switches the page to right-to-left layout. Switching back restores left-to-right layout.
-- Search names and descriptions across all 10 categories, or expand an accordion to browse a group of items.
+- Search names, descriptions, categories and subcategories in all four languages. The same query stays active when switching languages.
 - Open dish details, explore recommended sides for selected dishes and tap a photo to enlarge it. The restaurant logo appears when a photo is unavailable.
 - Check whether the restaurant is open based on Sarajevo time.
 
@@ -15,7 +15,7 @@ Bosnian is the default and the fallback if another language fails to load. The m
 
 ## Technology and architecture
 
-I used HTML, CSS and vanilla JavaScript with native ES modules. GitHub Pages can serve these files directly, so publishing requires no build step. The browser loads Bosnian with the application and fetches other languages on demand. Each language has its own menu and interface labels, so a translation edit stays separate from the rendering code.
+I used HTML, CSS and vanilla JavaScript with native ES modules. GitHub Pages can serve these files directly, so publishing requires no build step. The browser renders the Bosnian menu first, then loads the other translations in the background for multilingual search. A shared catalog provides product IDs, prices and images. Unavailable translations can be retried without losing the current menu.
 
 ## Project structure
 
@@ -34,7 +34,8 @@ I used HTML, CSS and vanilla JavaScript with native ES modules. GitHub Pages can
     └── js/
         ├── main.js         # Startup, state and events
         ├── gallery.js      # Photo strip and gallery grid
-        ├── menu.js         # Categories, accordions and search
+        ├── menu.js         # Categories, accordions and search results
+        ├── search.js       # Multilingual search index and normalization
         ├── details.js      # Dish details, recommendations and zoom
         ├── localize.js     # Interface labels, language and direction
         ├── status.js       # Opening hours

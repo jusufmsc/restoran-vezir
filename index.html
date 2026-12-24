@@ -54,33 +54,31 @@
 
     <!-- Meni Sekcija -->
     <main class="menu-container" id="menu-section">
-        <div class="menu-toolbar">
-            <div class="search-box" role="search">
-                <button type="button" id="search-toggle" aria-label="Search" aria-expanded="false" aria-controls="menu-search">
-                    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                        <circle cx="10" cy="10" r="7"/>
-                        <path d="m15 15 6 6"/>
-                    </svg>
-                </button>
-                <input type="text" id="menu-search" placeholder="Pretraži jelo ili piće..." disabled>
-                <button type="button" id="clear-search" aria-label="Zatvori pretragu" disabled>&times;</button>
-            </div>
-            <h2 class="section-title" id="cat-title">Meni</h2>
-        </div>
-
+        <h2 class="section-title" id="cat-title">Meni</h2>
         <div class="menu-wrapper">
-            <!-- Navigacija Kategorija -->
-            <nav class="categories-nav">
-                <div class="category-track">
-                    <span class="category-pill hover-pill" aria-hidden="true"></span>
-                    <span class="category-pill active-pill" aria-hidden="true"></span>
+            <div class="menu-toolbar">
+                <div class="search-box" role="search">
+                    <button type="button" id="search-toggle" aria-label="Otvori pretragu" aria-expanded="false" aria-controls="menu-search">
+                        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="10" cy="10" r="7"/>
+                            <path d="m15 15 6 6"/>
+                        </svg>
+                    </button>
+                    <input type="text" id="menu-search" maxlength="80" enterkeyhint="search" autocomplete="off" placeholder="Pretraži jelo ili piće..." disabled>
+                    <button type="button" id="clear-search" aria-label="Zatvori pretragu" disabled>&times;</button>
                 </div>
-            </nav>
+                <nav class="categories-nav">
+                    <div class="category-track">
+                        <span class="category-pill hover-pill" aria-hidden="true"></span>
+                        <span class="category-pill active-pill" aria-hidden="true"></span>
+                    </div>
+                </nav>
+            </div>
 
             <!-- Prikaz Jela -->
             <section class="menu-display">
-                <h3 id="active-category-name" class="active-category-title">Pića</h3>
+                <h3 id="active-category-name" class="active-category-title" aria-live="polite" aria-atomic="true">Pića</h3>
                 <div id="items-container" class="items-list">
                     <noscript>
                         <p>Za prikaz menija uključite JavaScript i ponovo učitajte stranicu.</p>

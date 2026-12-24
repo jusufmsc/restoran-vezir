@@ -9,6 +9,7 @@ let remaining = 0;
 let started;
 let hovered = false;
 let focused = false;
+let obscured = false;
 let expire;
 
 function timeLeft() {
@@ -17,7 +18,7 @@ function timeLeft() {
 
 function syncCountdown() {
     if (undoLayer.hidden) return;
-    const paused = hovered || focused;
+    const paused = hovered || focused || obscured;
     progress.style.animationPlayState = paused ? 'paused' : 'running';
     if (paused && timer !== null) {
         remaining = timeLeft();
@@ -48,6 +49,12 @@ toast.addEventListener('focusout', event => {
     focused = toast.contains(event.relatedTarget);
     syncCountdown();
 });
+
+export function setUndoObscured(value) {
+    if (obscured === value) return;
+    obscured = value;
+    syncCountdown();
+}
 
 export function dismissUndo() {
     clearTimeout(timer);

@@ -1,3 +1,4 @@
+import { createSearchIndex } from './search.js';
 import { categories } from './data/catalog.js';
 import { formatPrice } from './data/price.js';
 import { createAddButton } from './estimate.js';
@@ -8,10 +9,8 @@ const list = document.getElementById('items-container');
 // Seed defaults once so an explicitly closed first group stays closed.
 const openGroups = new Set(Object.values(categories).map(keys => keys[0]));
 
-function normalize(value = '') {
-    return value.toLowerCase().normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'dj').replace(/ı/g, 'i');
-}
+export const searchIndex = createSearchIndex();
+let lastRender;
 
 function appendItem(parent, item, { code, labels }, open, categoryName) {
     const row = document.createElement(item.desc ? 'button' : 'div');
@@ -73,39 +72,50 @@ function appendAccordion(section, name, key) {
 
 export function renderMenu(language, category, query, open) {
     const { menu, labels } = language;
-    const term = normalize(query.trim());
-    let count = 0;
-    title.hidden = !term;
-    title.textContent = term ? labels.results + ': "' + query + '"' : menu.categories[category];
-    list.textContent = '';
-    for (const key of Object.keys(menu.items)) {
-        const section = term ? list : document.createElement('section');
-        if (!term) {
-            section.className = 'menu-category';
-            section.dataset.category = key;
-            const heading = document.createElement('h3');
-            heading.className = 'active-category-title';
-            heading.textContent = menu.categories[key];
-            section.append(heading);
-            list.append(section);
-        }
-        const groups = menu.items[key];
-        // Portion names like "Petica" rely on the category name "Ćevapi".
-        const categoryMatch = term && normalize(menu.categories[key]) === term;
-        for (const group of groups) {
-            const parent = !term && groups.length > 1 ? appendAccordion(section, group.subcategory, group.subcategoryKey) : section;
-            for (const item of group.items) {
-                if (term && !categoryMatch && !normalize(item.name).includes(term) && !normalize(item.desc).includes(term)) continue;
-                count++;
-                appendItem(parent, item, language, () => open(item), term && menu.categories[key]);
+    const ids = searchIndex.find(query);
+    title.hidden = !ids;
+    title.textContent = ids ? labels.results + ': "' + query + '"' : menu.categories[category];
+
+    // Details replace the list contents, so a matching ID sequence alone isn't enough.
+    const signature = ids ? ids.join(',') : null;
+    const reuse = lastRender?.language === language && lastRender.signature === signature
+        && lastRender.first === list.firstElementChild;
+    if (!reuse) {
+        list.replaceChildren();
+        if (ids) {
+            for (const id of ids) {
+                const item = menu.byId.get(id);
+                appendItem(list, item, language, () => open(item), menu.categories[item.category]);
             }
+            if (!ids.length) {
+                const message = document.createElement('p');
+                message.className = 'no-results';
+                list.append(message);
+            }
+        } else {
+            renderCategories(language, open);
         }
+        lastRender = { language, signature, first: list.firstElementChild };
     }
-    if (!list.childElementCount) {
-        const message = document.createElement('p');
-        message.className = 'no-results';
-        message.textContent = term ? labels.empty + ' "' + query + '".' : '...';
-        list.append(message);
+    if (ids?.length === 0) list.firstElementChild.textContent = labels.empty + ' "' + query + '".';
+    return ids?.length ?? menu.byId.size;
+}
+
+function renderCategories(language, open) {
+    const { menu } = language;
+    for (const [key, groups] of Object.entries(menu.items)) {
+        const section = document.createElement('section');
+        section.className = 'menu-category';
+        section.dataset.category = key;
+        const heading = document.createElement('h3');
+        heading.className = 'active-category-title';
+        heading.textContent = menu.categories[key];
+        section.append(heading);
+        for (const group of groups) {
+            const parent = groups.length > 1
+                ? appendAccordion(section, group.subcategory, group.subcategoryKey) : section;
+            for (const item of group.items) appendItem(parent, item, language, () => open(item));
+        }
+        list.append(section);
     }
-    return count;
 }

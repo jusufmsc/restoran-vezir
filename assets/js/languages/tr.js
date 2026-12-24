@@ -119,6 +119,7 @@ export const labels = {
     galleryClose: "Kapat",
     galleryOpen: "Galeriyi aç",
     galleryZoom: "Fotoğrafı büyüt",
+    openSearch: "Aramayı aç",
     closeSearch: "Aramayı kapat",
     itemRemoved: "{name} kaldırıldı",
     listCleared: "Liste temizlendi",
