@@ -1,6 +1,7 @@
 import * as bs from './bs.js';
+import { buildMenu } from '../data/menu-builder.js';
 
-export const defaultLanguage = { code: 'bs', ...bs };
+export const defaultLanguage = { code: 'bs', menu: buildMenu(bs), labels: bs.labels };
 const modules = new Map([
     ['en', './en.js'],
     ['tr', './tr.js'],
@@ -21,11 +22,15 @@ export async function loadLanguage(code) {
     const path = modules.get(code);
     if (!path) return defaultLanguage;
     try {
-        const { menu, labels } = await import(path);
-        if (!menu?.items || !menu.categories || !menu.sideDetails || !labels) {
+        const translations = await import(path);
+        if (!translations.items || !translations.labels) {
             throw new Error('Invalid language module');
         }
-        return { code, menu, labels: mergeLabels(bs.labels, labels) };
+        return {
+            code,
+            menu: buildMenu(translations),
+            labels: mergeLabels(bs.labels, translations.labels),
+        };
     } catch (error) {
         // Use a fresh module URL on retry, even if the browser cached a failed import.
         modules.set(code, path.split('?')[0] + '?retry=' + Date.now());

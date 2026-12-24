@@ -40,18 +40,4 @@ export function localize({ code, menu, labels: t }) {
     document.getElementById('about-text').innerText = t.aboutText;
     document.getElementById('contact-title').innerText = t.contactTitle;
     document.getElementById('social-title').innerText = t.socialTitle;
-
-    const sideLabels = {
-        kajmak: t.mKajmak,
-        ajvar: t.mAjvar,
-        lepinja: t.mLepinja,
-        jogurt: t.mJogurt,
-        sudzukica_komad: t.mSudzukica,
-        kobasica_komad: t.mKobasica,
-        senf: t.mSenf,
-    };
-    document.querySelectorAll('.side-options [data-side]').forEach(button => {
-        const label = sideLabels[button.dataset.side];
-        if (label) button.textContent = label;
-    });
 }

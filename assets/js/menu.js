@@ -1,3 +1,4 @@
+import { formatPrice } from './data/price.js';
 import { createAddButton } from './estimate.js';
 
 const title = document.getElementById('active-category-name');
@@ -8,14 +9,14 @@ function normalize(value = '') {
         .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'dj').replace(/ı/g, 'i');
 }
 
-function appendItem(parent, item, label, open, categoryName) {
+function appendItem(parent, item, { code, labels }, open, categoryName) {
     const row = document.createElement(item.desc ? 'button' : 'div');
     row.className = 'menu-item';
     row.innerHTML = '<span class="item-left"><span class="item-name"></span></span><span class="price"></span>';
     const left = row.firstElementChild;
     left.querySelector('.item-name').textContent = item.name;
-    row.querySelector('.price').textContent = item.price;
-    if (item.img && item.img !== './assets/images/logo.webp') {
+    row.querySelector('.price').textContent = formatPrice(item.priceFeninga, code, labels);
+    if (item.img) {
         const photo = document.createElement('img');
         photo.className = 'item-thumbnail';
         photo.alt = '';
@@ -34,14 +35,13 @@ function appendItem(parent, item, label, open, categoryName) {
         row.addEventListener('click', open);
         const hint = document.createElement('span');
         hint.className = 'learn-more-link';
-        hint.textContent = label;
+        hint.textContent = labels.learnMore;
         left.append(hint);
     }
     const line = document.createElement('div');
     line.className = 'menu-line';
     line.append(row);
-    const add = createAddButton(item);
-    if (add) line.append(add);
+    line.append(createAddButton(item));
     parent.append(line);
 }
 
@@ -63,7 +63,8 @@ function appendAccordion(section, name, expanded) {
     return content;
 }
 
-export function renderMenu({ menu, labels }, category, query, open) {
+export function renderMenu(language, category, query, open) {
+    const { menu, labels } = language;
     const term = normalize(query.trim());
     let count = 0;
     title.hidden = !term;
@@ -88,7 +89,7 @@ export function renderMenu({ menu, labels }, category, query, open) {
             for (const item of group.items) {
                 if (term && !categoryMatch && !normalize(item.name).includes(term) && !normalize(item.desc).includes(term)) continue;
                 count++;
-                appendItem(parent, item, labels.learnMore, () => open(item, key), term && menu.categories[key]);
+                appendItem(parent, item, language, () => open(item), term && menu.categories[key]);
             }
         }
     }

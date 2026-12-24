@@ -1,13 +1,24 @@
+import { categories } from './data/catalog.js';
+
 const nav = document.querySelector('.categories-nav');
 const track = nav.querySelector('.category-track');
 const activePill = track.querySelector('.active-pill');
 const hoverPill = track.querySelector('.hover-pill');
-const buttons = [...track.querySelectorAll('.cat-btn')];
+const buttons = Object.keys(categories).map(key => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'btn-' + key;
+    button.dataset.category = key;
+    button.className = 'cat-btn';
+    track.append(button);
+    return button;
+});
 const list = document.getElementById('items-container');
 const topBar = document.querySelector('.top-bar');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-let active = track.querySelector('.active');
+let active = buttons[0];
+active.classList.add('active');
 let hovered;
 let observer;
 let sections = [];
@@ -15,7 +26,7 @@ let resumeTimer;
 let activationLine;
 
 export function activeCategory() {
-    return active.id.slice(4);
+    return active.dataset.category;
 }
 
 function place(pill, button) {

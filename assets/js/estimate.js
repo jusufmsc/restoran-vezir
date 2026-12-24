@@ -1,48 +1,19 @@
+import { formatPrice } from './data/price.js';
+
 const bar = document.getElementById('list-bar');
 const dialog = document.getElementById('list-modal');
 const lines = document.getElementById('list-lines');
 const quantities = new Map();
-const catalog = new Map();
-const itemKeys = new WeakMap();
-// Recommendation keys refer to the same portions as the first prilozi group.
-const sideIndexes = {
-    jogurt: 0, kajmak: 2, ajvar: 3, sudzukica_komad: 5,
-    kobasica_komad: 6, lepinja: 7, senf: 10,
-};
+let catalog;
 let labels;
-let money;
+let lang;
 let numbers;
 
-// Store integer hundredths of a mark, without rounding through floating point.
-export function parsePrice(price) {
-    const match = /^(\d+)(?:[.,](\d{1,2}))?\s*(?:KM|BAM)?$/i.exec(String(price).trim());
-    if (!match) return null;
-    const cents = Number(match[1] + (match[2] || '').padEnd(2, '0'));
-    return Number.isSafeInteger(cents) ? cents : null;
-}
-
 export function localizeList(code, menu, translations) {
+    catalog = menu.byId;
+    lang = code;
     labels = translations;
-    money = new Intl.NumberFormat(code, { style: 'currency', currency: 'BAM' });
     numbers = new Intl.NumberFormat(code);
-    catalog.clear();
-    // All four menus share category, group and item order. Search never changes these keys.
-    for (const [category, groups] of Object.entries(menu.items)) {
-        groups.forEach((group, groupIndex) => {
-            group.items.forEach((item, index) => {
-                const cents = parsePrice(item.price);
-                if (cents === null) return;
-                const key = [category, groupIndex, index].join(':');
-                itemKeys.set(item, key);
-                catalog.set(key, { name: item.name, cents });
-            });
-        });
-    }
-    for (const [side, index] of Object.entries(sideIndexes)) {
-        const item = menu.sideDetails?.[side];
-        const key = 'prilozi:0:' + index;
-        if (item && catalog.get(key)?.cents === parsePrice(item.price)) itemKeys.set(item, key);
-    }
     refreshUndoText();
     rebuildLines();
 }
@@ -168,17 +139,11 @@ function squeezeButton(button) {
     return button;
 }
 
-// History restores cloned item objects, so keep the key alongside the detail state.
-export function estimateKey(item) {
-    return itemKeys.get(item);
-}
-
-export function createAddButton(item, { detail = false, key = estimateKey(item) } = {}) {
-    if (!catalog.has(key) || parsePrice(item.price) === null) return null;
-    const label = labels.addItem || 'Add to list';
+export function createAddButton(item, { detail = false } = {}) {
+    const label = labels.addItem;
     const button = control(detail ? label : '+', label + ' · ' + item.name, event => {
         event.stopPropagation();
-        addToList(key, event.currentTarget);
+        addToList(item.id, event.currentTarget);
     });
     button.className = detail ? 'detail-add' : 'add-item';
     button.addEventListener('keydown', event => event.stopPropagation());
@@ -233,14 +198,14 @@ function updateTotals() {
     let count = 0;
     let total = 0;
     for (const [key, quantity] of quantities) {
-        const subtotal = catalog.get(key).cents * quantity;
+        const subtotal = catalog.get(key).priceFeninga * quantity;
         count += quantity;
         total += subtotal;
         const line = document.getElementById('line-' + key);
-        line.querySelector('bdi').textContent = money.format(subtotal / 100);
+        line.querySelector('bdi').textContent = formatPrice(subtotal, lang, labels);
         line.querySelector('.list-controls bdi').textContent = numbers.format(quantity);
     }
-    const formatted = money.format(total / 100);
+    const formatted = formatPrice(total, lang, labels);
     document.getElementById('list-total').textContent = formatted;
     document.getElementById('bar-total').textContent = formatted;
     trueCount = count;

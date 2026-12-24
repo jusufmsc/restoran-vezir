@@ -20,9 +20,9 @@ let searchTimer;
 function render() {
     clearTimeout(searchTimer);
     resetDetails();
-    return renderMenu(language, activeCategory(), search.value, (item, key) => {
-        window.gtag?.('event', 'detalji_jela', { naziv_jela: item.name, kategorija: key });
-        showDetail(item, key, language.labels, render);
+    return renderMenu(language, activeCategory(), search.value, item => {
+        window.gtag?.('event', 'detalji_jela', { naziv_jela: item.name, kategorija: item.category });
+        showDetail(item.id);
     });
 }
 
@@ -103,7 +103,7 @@ document.addEventListener('click', event => {
         setSearchOpen(false, false);
     }
 });
-bindModals(key => language?.menu.sideDetails?.[key]);
+bindModals(() => language, render);
 window.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing && !event.repeat && !search.disabled) {
         event.preventDefault();

@@ -1,4 +1,5 @@
-import { createAddButton, estimateKey, positionUndo } from './estimate.js';
+import { formatPrice } from './data/price.js';
+import { createAddButton, positionUndo } from './estimate.js';
 
 const modal = document.getElementById('recommendation-modal');
 const lightbox = document.getElementById('image-lightbox');
@@ -35,13 +36,32 @@ function toggleGallery(open, zooming) {
 }
 
 let current = null;
-let labels;
-let returnToList;
+let getLanguage;
+
+const sideIcons = {
+    kajmak: '🧀', ajvar: '🌶️', lepinja: '🫓', jogurt: '🥛', ajran: '🥛',
+    sudzukica: '🌭', kobasica: '🌭', senf: '🟡',
+};
+
+function renderRecommendations(id) {
+    const { menu } = getLanguage();
+    const options = modal.querySelector('.side-options');
+    options.replaceChildren();
+    for (const sideId of menu.byId.get(id).sideIds) {
+        const side = menu.byId.get(sideId);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.side = sideId;
+        button.textContent = [sideIcons[sideId], side.name].filter(Boolean).join(' ');
+        options.append(button);
+    }
+}
 
 function showOverlay(overlay) {
     if (overlay === 'list' && !listDialog.open) listDialog.showModal();
     if (overlay !== 'list' && listDialog.open) listDialog.close();
     positionUndo();
+    if (overlay === 'sides') renderRecommendations(current.id);
     modal.style.display = overlay === 'sides' ? 'flex' : 'none';
     const galleryZoom = overlay === 'gallery-zoom';
     toggleGallery(overlay === 'gallery' || galleryZoom, galleryZoom);
@@ -72,12 +92,10 @@ export function zoomGalleryPhoto(button) {
     openOverlay('gallery-zoom', { src: image.getAttribute('src'), alt: image.alt });
 }
 
-export function showDetail(item, catKey, translations, back) {
-    labels = translations;
-    returnToList = back;
-    current = { item, catKey, key: estimateKey(item), depth: 1 };
+export function showDetail(id) {
+    current = { id, depth: 1 };
     history.pushState({ menuDetail: current }, '');
-    renderDetail(item, catKey, labels);
+    renderDetail(id);
 }
 
 // A category, search or language change replaces the entire detail flow.
@@ -89,7 +107,8 @@ export function resetDetails() {
     history.go(-depth);
 }
 
-export function bindModals(getSide) {
+export function bindModals(readLanguage, returnToList) {
+    getLanguage = readLanguage;
     gallery.addEventListener('click', event => {
         if (event.target === gallery || event.target.closest('.close-modal')) history.back();
     });
@@ -119,28 +138,27 @@ export function bindModals(getSide) {
             history.back();
             return;
         }
-        if (next?.depth && !labels) return;
+        if (next?.depth && !getLanguage().menu.byId.has(next.id)) return;
         const previous = current;
         current = next;
         if (!next) {
             showOverlay(null);
-            if (previous.depth) returnToList?.();
+            if (previous.depth) returnToList();
             return;
         }
-        if (next.depth && previous?.depth !== next.depth) {
-            renderDetail(next.item, next.catKey, labels);
+        if (next.depth && previous?.id !== next.id) {
+            renderDetail(next.id);
         }
         showOverlay(next.overlay);
     });
     modal.addEventListener('click', event => {
         const side = event.target.closest('[data-side]');
         if (side) {
-            const item = getSide(side.dataset.side);
-            if (!item) return;
-            current = { item, catKey: null, key: estimateKey(item), depth: current.depth + 1 };
+            const id = side.dataset.side;
+            current = { id, depth: current.depth + 1 };
             history.replaceState({ menuDetail: current }, '');
             showOverlay(null);
-            renderDetail(item, null, labels);
+            renderDetail(id);
         } else if (event.target === modal || event.target.closest('.close-modal')) {
             history.back();
         }
@@ -155,11 +173,13 @@ function element(tag, className, text) {
     return node;
 }
 
-function renderDetail(item, catKey, t) {
+function renderDetail(id) {
+    const { code, menu, labels: t } = getLanguage();
+    const item = menu.byId.get(id);
     const container = document.getElementById('items-container');
     const heading = document.getElementById('active-category-name');
     heading.hidden = false;
-    if (catKey) heading.textContent = document.getElementById('btn-' + catKey).textContent;
+    heading.textContent = menu.categories[item.category];
     const backButton = element('button', 'back-btn', t.backBtn);
     backButton.addEventListener('click', () => history.back());
 
@@ -167,14 +187,13 @@ function renderDetail(item, catKey, t) {
     const info = element('div', 'detail-info');
     info.append(
         element('h3', '', item.name),
-        element('div', 'detail-price', item.price),
+        element('div', 'detail-price', formatPrice(item.priceFeninga, code, t)),
         element('p', 'detail-desc', item.desc)
     );
 
-    const add = createAddButton(item, { detail: true, key: current.key });
-    if (add) info.append(add);
+    info.append(createAddButton(item, { detail: true }));
 
-    if (['cevapi', 'ostala', 'piletina', 'mijesano'].includes(catKey)) {
+    if (item.sideIds.length) {
         const sideButton = element('button', 'side-rec-btn', t.sideRecBtn);
         sideButton.addEventListener('click', () => openOverlay('sides'));
         info.append(sideButton);
