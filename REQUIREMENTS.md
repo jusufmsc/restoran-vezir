@@ -1,21 +1,29 @@
 # Requirements
 
-Restoran Vezir is a zero-dependency static web project. There are no packages to install, no npm or Python package requirements, and no build tools or backend services to run.
+## Serving the menu
+
+Restoran Vezir is a zero-dependency static HTML, CSS and JavaScript site. GitHub Pages can serve the checked-in files directly. No package installation, build, server application or database is required.
+
+Publish `index.html` and the complete `assets/` folder together at [the printed QR destination](https://jusufmsc.github.io/restoran-vezir/). Serve JavaScript modules with a JavaScript MIME type such as `text/javascript`. Preserve filename case and explicit relative paths so module imports and images resolve under `/restoran-vezir/`. The canonical and Open Graph URLs are absolute. The sharing image is `assets/images/pozadina.webp`.
 
 ## Browser
 
-Use a modern browser with JavaScript enabled and support for native ES modules, dynamic imports, CSS custom properties and the Intl date and time API with the Europe/Sarajevo time zone. Browser storage is optional. If storage is blocked, the menu still works but the language preference may be lost on reload.
+Use a modern browser with JavaScript, native ES modules and dynamic imports, native `<dialog>`, CSS custom properties, WebP, the History API and `Intl`. Sarajevo time zone support enables opening status. If time formatting fails, the page shows a localized unavailable label. With JavaScript disabled, the page provides contact information and instructions for opening the menu.
 
-The page requests Google Fonts and Google Analytics over HTTPS. These external requests provide typography and analytics. The menu data and application code are served locally by the site.
+The site requests Google Fonts and Google Analytics over HTTPS. The menu can run without either service. Icons are inline SVGs. Search analytics events contain result counts and a results flag, with no raw query text.
 
-## Optional local development
+Browser storage is optional. The language preference uses `localStorage`. The estimate list and intro flag use per-tab `sessionStorage`. Blocked storage leaves the menu usable in memory. Invalid saved quantities and unknown product IDs are discarded.
 
-Use VS Code with the Live Server extension or Python 3 with its built-in HTTP server. Either option serves ES modules over HTTP. Python is only a development convenience. See the [local instructions](./README.md#run-locally).
+## Optional developer tools
 
-## Hosting
+Serve the repository over HTTP for local testing. VS Code Live Server or Python 3 works. See [Run locally](./README.md#run-locally).
 
-GitHub Pages or another static HTTP server with case-sensitive path support can serve the project. Serve JavaScript modules with a JavaScript MIME type such as `text/javascript`. Publish `index.html` and the complete `assets/` directory together, preserving filename case, relative paths and the public URL used by the printed QR codes.
+Run these commands from the repository root. Only the last one requires Sharp.
 
-## Optional image maintenance
+| Task | Command | Tool |
+| --- | --- | --- |
+| Run all automated tests | `node --test tests/*.test.mjs` | Node.js 24 tested |
+| Refresh custom gallery entries | `node scripts/update-gallery.mjs` | Node.js |
+| Regenerate responsive images and their JS manifest | `node scripts/optimize-images.mjs` | Node.js with the `sharp` package available to the script |
 
-With Node.js and Sharp available locally, run `node scripts/optimize-images.mjs` from the repository root after changing catalog photos or running `node scripts/update-gallery.mjs`. Commit the generated `assets/images/responsive/` files and `assets/js/data/images.js` together. No build is needed for hosting.
+The generated WebP variants and manifest are already included. See [Editing the menu and photos](./README.md#editing-the-menu-and-photos) for the maintenance workflow.

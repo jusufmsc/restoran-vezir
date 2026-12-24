@@ -4,52 +4,59 @@ I built this online restaurant menu independently as a solo project to practice 
 
 **Live demo** — https://jusufmsc.github.io/restoran-vezir/
 
-## What customers can do
+## Using the menu
 
-- Browse 81 menu entries in each of four languages, Bosnian, English, Turkish and Arabic. Arabic automatically switches the page to right-to-left layout. Switching back restores left-to-right layout.
-- Search names, descriptions, categories and subcategories in all four languages. The same query stays active when switching languages.
-- Open dish details, explore recommended sides for selected dishes and tap a photo to enlarge it. The restaurant logo appears when a photo is unavailable.
-- Check whether the restaurant is open based on Sarajevo time.
+- Browse 81 entries in Bosnian, English, Turkish or Arabic. Arabic uses right-to-left layout. The same search stays active when you change languages.
+- Search dish names, descriptions, categories, subcategories and selected synonyms across the available translations.
+- Open details, view recommended sides and enlarge photos. If a dish has no usable photo, its detail view shows the restaurant logo without a zoom button.
+- Add items to **My list**, adjust quantities and see an estimated total in KM. The list stays in the browser and does not submit an order. Undo is available for eight seconds after removing a row or clearing the list. Hovering or focusing the toast pauses the timer.
+- Check opening status in Sarajevo time and browse the gallery. The displayed Google rating is a snapshot. Follow the Maps link for the current rating.
 
-Bosnian is the default and the fallback if another language fails to load. The menu remembers language preferences when possible. Guarded `localStorage` reads and writes keep language switching usable in mobile QR scanner browsers that block storage.
+## How it works
 
-## Technology and architecture
+GitHub Pages serves the static HTML, CSS and vanilla JavaScript directly. There are no required runtime packages, frameworks, backend services or build steps. The repository includes the generated images and their manifest.
 
-I used HTML, CSS and vanilla JavaScript with native ES modules. GitHub Pages can serve these files directly, so publishing requires no build step. The browser renders the Bosnian menu first, then loads the other translations in the background for multilingual search. A shared catalog provides product IDs, prices and images. Unavailable translations can be retried without losing the current menu.
+| File or folder | Responsibility |
+| --- | --- |
+| `index.html` | Page structure, metadata, inline SVG icons, hero startup, no-JavaScript contact details and module error recovery |
+| `assets/css/theme.css`, `style.css` | Design variables, responsive layout, focus indicators and reduced motion |
+| `assets/js/main.js` | First render, language changes, search events and optional enhancements |
+| `assets/js/data/` | `catalog.js` defines ordered categories, stable IDs, integer prices in feninga, images and side IDs. `menu-builder.js` joins translations, `price.js` formats KM and `images.js` lists generated sizes. |
+| `assets/js/languages/` and `localize.js` | Bosnian (`bs`), English (`en`), Turkish (`tr`) and Arabic (`ar`) item text, UI labels, preferences and text direction |
+| `assets/js/menu.js`, `categories.js`, `search.js` | Menu rows, accordion state, sticky navigation and the normalized multilingual search index |
+| `assets/js/details.js`, `gallery.js` | Dish navigation, browser history, native `<dialog>` windows, focus restoration, scroll locking and gallery playback |
+| `assets/js/estimate.js` and `assets/js/estimate/` | List controls and totals, quantity and snapshot logic in `state.js`, optional persistence in `storage.js`, animations in `fly.js` and the Undo timer in `undo.js` |
+| `assets/js/announce.js` | Live announcements for search and list changes, including inside the list dialog |
+| `assets/js/status.js` | Daily schedule, weekday overrides and closing-soon threshold for `Europe/Sarajevo` |
+| `assets/js/photo.js`, `assets/images/responsive/` | Responsive WebP selection for thumbnails, gallery, details and zoom |
+| `assets/data/gallery.json` | Curated and custom gallery entries |
 
-## Project structure
+The browser renders Bosnian first while the intro runs independently. Other translations load in the background. Missing text falls back to Bosnian. If a language module fails, the current language stays active and the guest can retry. The menu also works when analytics, gallery data or opening status are unavailable.
 
-```text
-.
-├── index.html
-├── README.md
-├── REQUIREMENTS.md
-├── scripts/update-gallery.mjs
-└── assets/
-    ├── css/
-    │   ├── theme.css       # Fonts and color variables
-    │   └── style.css       # Layout and components
-    ├── data/gallery.json   # Photo manifest
-    ├── images/             # Includes gallery/ for custom photos
-    └── js/
-        ├── main.js         # Startup, state and events
-        ├── gallery.js      # Photo strip and gallery grid
-        ├── menu.js         # Categories, accordions and search results
-        ├── search.js       # Multilingual search index and normalization
-        ├── details.js      # Dish details, recommendations and zoom
-        ├── localize.js     # Interface labels, language and direction
-        ├── status.js       # Opening hours
-        └── languages/
-            ├── index.js    # Language loading, fallback and preferences
-            ├── bs.js
-            ├── en.js
-            ├── tr.js
-            └── ar.js
+## Browser storage and motion
+
+Storage is optional. `localStorage` remembers the selected language under `vezir.language`. The tab uses `sessionStorage` for the list (`vezir.estimate`, product IDs and quantities) and the intro flag (`vezir.heroSeen`). When storage is blocked, the menu and list still work in memory. Changes may be lost on reload and the intro may replay.
+
+Use [the replay link](https://jusufmsc.github.io/restoran-vezir/?replay=1) or append `?replay=1` to the local page URL to preview the intro again at the top of the page. Reduced motion and direct section links skip it. Guests can pause the moving gallery independently.
+
+## Editing the menu and photos
+
+1. Edit product data in `assets/js/data/catalog.js`. Keep existing IDs stable so saved quantities, recommendations and navigation still resolve. A price of zero displays the localized free label.
+2. Update text under the same IDs in all four language files. Adjust opening hours separately in `assets/js/status.js`.
+3. To add custom gallery photos, put WebP, JPG, JPEG or PNG files in `assets/images/gallery/`. Run `node scripts/update-gallery.mjs` from the repository root. It retains curated entries and refreshes the custom entries in filename order.
+4. After changing menu or gallery photos, optionally run `node scripts/optimize-images.mjs` with Sharp available locally. It creates 160, 600 and 1200 pixel wide WebP variants where appropriate and reuses smaller originals without upscaling. Keep `assets/js/data/images.js`, the responsive files, sources and gallery manifest together.
+
+[IMAGE-AUDIT.md](./IMAGE-AUDIT.md) records duplicate originals and files without direct app references. Retain the originals for future use. Review the report when source photos change.
+
+## Tests
+
+From the repository root, run the built-in Node.js test runner with a recent Node.js release (tested with Node 24).
+
+```sh
+node --test tests/*.test.mjs
 ```
 
-## Add gallery photos
-
-Put food photos in `assets/images/gallery/` (WebP, JPG, JPEG or PNG). From the repository root, run `node scripts/update-gallery.mjs`. This keeps the curated menu photos and refreshes the custom photos in filename order. Commit the photos and `assets/data/gallery.json` together. Node is only needed to refresh the manifest.
+The suite checks search, list state and storage, accessibility strings and contrast, image paths and the photo inventory. It requires no Sharp installation or browser. Also test navigation, focus, reduced motion and mobile layouts in a browser before release.
 
 ## Run locally
 
@@ -71,10 +78,6 @@ See [REQUIREMENTS.md](./REQUIREMENTS.md) for browser and hosting requirements.
 
 The printed codes point to a fixed public URL. Keep the published domain and project path stable, and keep `index.html` at the publishing root alongside `assets/`.
 
-- Use relative local paths without a leading `/`. For example, the HTML loads `./assets/css/theme.css` before `./assets/css/style.css`, and the stylesheet resolves `../images/pozadina.jpg` from its own folder.
+- Use relative local paths without a leading `/`. For example, the HTML loads `./assets/css/theme.css` before `./assets/css/style.css`, and the stylesheet resolves `../images/pozadina.webp` from its own folder.
 - Match filename case exactly, including extensions. A mismatch can work on Windows and fail on the published site.
 - After deployment, scan an existing printed code and check the menu, language switching and photos on a phone.
-
-## Screenshots
-
-_Add mobile menu and dish detail screenshots here._
